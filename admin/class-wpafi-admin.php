@@ -179,7 +179,14 @@ class WPAFI_Admin {
 
 		// Check if Pro teasers should be shown.
 		$show_pro_teasers = ! $has_pro_features;
-		$upgrade_url      = 'https://sanny.dev/plugins/sny-auto-featured-image-pro/';
+		$upgrade_url      = add_query_arg(
+			array(
+				'utm_source'   => 'plugin',
+				'utm_medium'   => 'rule-limit-js',
+				'utm_campaign' => 'more-rules',
+			),
+			'https://sanny.dev/plugins/sny-auto-featured-image-pro/'
+		);
 
 		// Localize the script to pass data to JavaScript.
 		wp_localize_script(
@@ -278,6 +285,9 @@ class WPAFI_Admin {
 				// Set the thumbnail and exit.
 				if ( $image_id ) {
 					set_post_thumbnail( $post_id, $image_id );
+					if ( class_exists( 'WPAFI_Review_Notice' ) ) {
+						WPAFI_Review_Notice::increment_assigned_count();
+					}
 					return;
 				}
 			}
@@ -299,6 +309,9 @@ class WPAFI_Admin {
 			$image_id = $this->get_first_image_from_content( $post_id, true, true );
 			if ( $image_id ) {
 				set_post_thumbnail( $post_id, $image_id );
+				if ( class_exists( 'WPAFI_Review_Notice' ) ) {
+					WPAFI_Review_Notice::increment_assigned_count();
+				}
 				return;
 			}
 		}
@@ -306,6 +319,9 @@ class WPAFI_Admin {
 		// Fall back to default thumbnail.
 		if ( ! empty( $options['wpafi_default_thumb_id'] ) ) {
 			set_post_thumbnail( $post_id, $options['wpafi_default_thumb_id'] );
+			if ( class_exists( 'WPAFI_Review_Notice' ) ) {
+				WPAFI_Review_Notice::increment_assigned_count();
+			}
 		}
 	}
 
@@ -1236,6 +1252,10 @@ class WPAFI_Admin {
 					++$failed;
 				}
 			}
+		}
+
+		if ( $updated > 0 && class_exists( 'WPAFI_Review_Notice' ) ) {
+			WPAFI_Review_Notice::increment_assigned_count( $updated );
 		}
 
 		$processed   = $offset + count( $batch_ids );

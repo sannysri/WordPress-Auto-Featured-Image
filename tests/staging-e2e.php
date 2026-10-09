@@ -202,7 +202,7 @@ foreach ( $old as $old_id ) {
 }
 echo 'Cleaned ' . count( $old ) . " previous E2E posts/attachments\n";
 
-e2e_ok( defined( 'WPAFI_VERSION' ) && '2.1.0' === WPAFI_VERSION, 'Plugin version is 2.1.0' );
+e2e_ok( defined( 'WPAFI_VERSION' ) && '2.1.1' === WPAFI_VERSION, 'Plugin version is 2.1.1' );
 e2e_ok( class_exists( 'WPAFI_Admin' ), 'WPAFI_Admin loaded' );
 e2e_ok( ! defined( 'SNY_AFI_PRO_ACTIVE' ), 'Pro constant not defined (Free path)' );
 

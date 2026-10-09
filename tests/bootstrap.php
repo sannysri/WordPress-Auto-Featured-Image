@@ -23,7 +23,7 @@ if ( ! defined( 'WPAFI_TESTING' ) ) {
 }
 
 if ( ! defined( 'WPAFI_VERSION' ) ) {
-	define( 'WPAFI_VERSION', '2.1.0' );
+	define( 'WPAFI_VERSION', '2.1.1' );
 }
 
 if ( ! defined( 'WPAFI_PLUGIN_DIR' ) ) {
@@ -34,6 +34,10 @@ if ( ! defined( 'WPAFI_PLUGIN_URL' ) ) {
 	define( 'WPAFI_PLUGIN_URL', 'https://example.com/wp-content/plugins/wp-auto-featured-image' );
 }
 
+if ( ! defined( 'DAY_IN_SECONDS' ) ) {
+	define( 'DAY_IN_SECONDS', 86400 );
+}
+
 // Mock common WordPress functions that may be called during coverage generation.
 if ( ! function_exists( 'get_option' ) ) {
 	function get_option( $option, $default = false ) {
@@ -41,6 +45,27 @@ if ( ! function_exists( 'get_option' ) ) {
 			return $GLOBALS['wp_test_options'][ $option ];
 		}
 		return $default;
+	}
+}
+
+if ( ! function_exists( 'update_option' ) ) {
+	function update_option( $option, $value, $autoload = null ) {
+		$GLOBALS['wp_test_options'][ $option ] = $value;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'add_query_arg' ) ) {
+	function add_query_arg( ...$args ) {
+		if ( is_array( $args[0] ) ) {
+			$qs  = http_build_query( $args[0] );
+			$url = isset( $args[1] ) ? $args[1] : '';
+			return $url . ( strpos( $url, '?' ) !== false ? '&' : '?' ) . $qs;
+		}
+		if ( isset( $args[2] ) ) {
+			return $args[2] . ( strpos( $args[2], '?' ) !== false ? '&' : '?' ) . urlencode( (string) $args[0] ) . '=' . urlencode( (string) $args[1] );
+		}
+		return '';
 	}
 }
 
