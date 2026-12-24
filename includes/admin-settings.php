@@ -944,10 +944,10 @@ function wpafi_render_image_rule_card( $index, $rule, $categories, $tags, $post_
 				<label style="margin-top: 12px;"><?php esc_html_e( 'Alt Text (Optional):', 'sny-auto-featured-image' ); ?></label>
 				<input type="text" name="wpafi_options[wpafi_rules][<?php echo esc_attr( $index ); ?>][external_alt]"
 					value="<?php echo esc_attr( $external_alt ); ?>"
-					placeholder="<?php esc_attr_e( 'e.g., Featured banner for {post_title}', 'sny-auto-featured-image' ); ?>"
+					placeholder="<?php esc_attr_e( 'e.g., Default featured banner', 'sny-auto-featured-image' ); ?>"
 					class="regular-text" />
 				<p class="description">
-					<?php esc_html_e( 'Saved as the image alt text when sideloaded to the Media Library. Supports {post_title}.', 'sny-auto-featured-image' ); ?>
+					<?php esc_html_e( 'Saved as the image alt text in the Media Library when sideloaded (or if currently empty).', 'sny-auto-featured-image' ); ?>
 				</p>
 			</div>
 		</div>

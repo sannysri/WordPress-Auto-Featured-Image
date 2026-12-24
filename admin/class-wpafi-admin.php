@@ -664,19 +664,13 @@ class WPAFI_Admin {
 	 * Save custom alt text on a sideloaded attachment post.
 	 *
 	 * @param int    $attachment_id Attachment ID.
-	 * @param string $alt_text      Alt text template (supports {post_title}).
-	 * @param int    $post_id       Parent post ID for {post_title} substitution.
+	 * @param string $alt_text      Static alt text for the attachment.
 	 * @param bool   $only_if_empty Whether to skip if alt text is already populated.
 	 * @return void
 	 */
-	private function apply_image_alt_text( $attachment_id, $alt_text, $post_id, $only_if_empty = false ) {
+	private function apply_image_alt_text( $attachment_id, $alt_text, $only_if_empty = false ) {
 		if ( ! is_string( $alt_text ) || '' === trim( $alt_text ) ) {
 			return;
-		}
-
-		if ( false !== strpos( $alt_text, '{post_title}' ) ) {
-			$post_title = $post_id ? get_the_title( $post_id ) : '';
-			$alt_text   = str_replace( '{post_title}', $post_title, $alt_text );
 		}
 
 		$sanitized_alt = sanitize_text_field( $alt_text );
@@ -691,7 +685,7 @@ class WPAFI_Admin {
 			}
 		}
 
-		update_post_meta( $attachment_id, '_wp_attachment_image_alt', $sanitized_alt );
+		update_post_meta( $attachment_id, '_wp_attachment_image_alt', wp_slash( $sanitized_alt ) );
 	}
 
 	/**
@@ -717,7 +711,7 @@ class WPAFI_Admin {
 		// Check if this image was already sideloaded (prevent duplicates).
 		$existing = $this->find_sideloaded_image( $url );
 		if ( $existing ) {
-			$this->apply_image_alt_text( $existing, $alt_text, $post_id, true );
+			$this->apply_image_alt_text( $existing, $alt_text, true );
 			return $existing;
 		}
 
@@ -755,7 +749,7 @@ class WPAFI_Admin {
 		// Store original URL as meta to prevent re-downloading.
 		update_post_meta( $attachment_id, '_wpafi_source_url', $url );
 
-		$this->apply_image_alt_text( $attachment_id, $alt_text, $post_id, false );
+		$this->apply_image_alt_text( $attachment_id, $alt_text, false );
 
 		return $attachment_id;
 	}
