@@ -255,32 +255,7 @@ class WPAFI_Admin {
 				}
 
 				// Rule matches - try to get an image based on source type.
-				$image_id     = null;
-				$image_source = isset( $rule['image_source'] ) ? $rule['image_source'] : 'media';
-
-				switch ( $image_source ) {
-					case 'first_image':
-						// Get first image/video from post content.
-						$include_video = ! empty( $rule['include_video'] );
-						$sideload      = ! empty( $rule['sideload_external'] );
-						$image_id      = $this->get_first_image_from_content( $post_id, $include_video, $sideload );
-						break;
-
-					case 'external':
-						// Sideload from external URL.
-						if ( ! empty( $rule['external_url'] ) ) {
-							$image_id = $this->sideload_image( $rule['external_url'], $post_id );
-						}
-						break;
-
-					case 'media':
-					default:
-						// Use assigned media library image.
-						if ( ! empty( $rule['image_id'] ) ) {
-							$image_id = intval( $rule['image_id'] );
-						}
-						break;
-				}
+				$image_id = $this->resolve_rule_image_id( $post_id, $rule );
 
 				// Set the thumbnail and exit.
 				if ( $image_id ) {
@@ -657,14 +632,78 @@ class WPAFI_Admin {
 	}
 
 	/**
+	 * Resolve the featured attachment ID for a matched rule.
+	 *
+	 * @param int   $post_id The post ID.
+	 * @param array $rule    The matched rule configuration.
+	 * @return int|false|null Attachment ID or false/null when unavailable.
+	 */
+	private function resolve_rule_image_id( $post_id, $rule ) {
+		$image_source = isset( $rule['image_source'] ) ? $rule['image_source'] : 'media';
+
+		switch ( $image_source ) {
+			case 'first_image':
+				$include_video = ! empty( $rule['include_video'] );
+				$sideload      = ! empty( $rule['sideload_external'] );
+				return $this->get_first_image_from_content( $post_id, $include_video, $sideload );
+
+			case 'external':
+				if ( ! empty( $rule['external_url'] ) ) {
+					$alt_text = isset( $rule['external_alt'] ) ? $rule['external_alt'] : '';
+					return $this->sideload_image( $rule['external_url'], $post_id, '', $alt_text );
+				}
+				return null;
+
+			case 'media':
+			default:
+				return ! empty( $rule['image_id'] ) ? intval( $rule['image_id'] ) : null;
+		}
+	}
+
+	/**
+	 * Save custom alt text on a sideloaded attachment post.
+	 *
+	 * @param int    $attachment_id Attachment ID.
+	 * @param string $alt_text      Alt text template (supports {post_title}).
+	 * @param int    $post_id       Parent post ID for {post_title} substitution.
+	 * @param bool   $only_if_empty Whether to skip if alt text is already populated.
+	 * @return void
+	 */
+	private function apply_image_alt_text( $attachment_id, $alt_text, $post_id, $only_if_empty = false ) {
+		if ( ! is_string( $alt_text ) || '' === trim( $alt_text ) ) {
+			return;
+		}
+
+		if ( false !== strpos( $alt_text, '{post_title}' ) ) {
+			$post_title = $post_id ? get_the_title( $post_id ) : '';
+			$alt_text   = str_replace( '{post_title}', $post_title, $alt_text );
+		}
+
+		$sanitized_alt = sanitize_text_field( $alt_text );
+		if ( '' === $sanitized_alt ) {
+			return;
+		}
+
+		if ( $only_if_empty ) {
+			$existing_alt = get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
+			if ( is_string( $existing_alt ) && '' !== trim( $existing_alt ) ) {
+				return;
+			}
+		}
+
+		update_post_meta( $attachment_id, '_wp_attachment_image_alt', $sanitized_alt );
+	}
+
+	/**
 	 * Sideload an external image into the media library.
 	 *
 	 * @param string $url       The image URL.
 	 * @param int    $post_id   The post ID to attach to.
 	 * @param string $file_name Optional custom filename.
+	 * @param string $alt_text  Optional alt text for the sideloaded attachment.
 	 * @return int|false Attachment ID or false on failure.
 	 */
-	public function sideload_image( $url, $post_id, $file_name = '' ) {
+	public function sideload_image( $url, $post_id, $file_name = '', $alt_text = '' ) {
 		// Require the file for media_sideload_image function.
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/file.php';
@@ -678,6 +717,7 @@ class WPAFI_Admin {
 		// Check if this image was already sideloaded (prevent duplicates).
 		$existing = $this->find_sideloaded_image( $url );
 		if ( $existing ) {
+			$this->apply_image_alt_text( $existing, $alt_text, $post_id, true );
 			return $existing;
 		}
 
@@ -714,6 +754,8 @@ class WPAFI_Admin {
 
 		// Store original URL as meta to prevent re-downloading.
 		update_post_meta( $attachment_id, '_wpafi_source_url', $url );
+
+		$this->apply_image_alt_text( $attachment_id, $alt_text, $post_id, false );
 
 		return $attachment_id;
 	}
@@ -1205,23 +1247,7 @@ class WPAFI_Admin {
 					}
 
 					// Get image based on source.
-					$source = isset( $rule['image_source'] ) ? $rule['image_source'] : 'media';
-					switch ( $source ) {
-						case 'first_image':
-							$include_video = ! empty( $rule['include_video'] );
-							$sideload      = ! empty( $rule['sideload_external'] );
-							$image_id      = $this->get_first_image_from_content( $post_id, $include_video, $sideload );
-							break;
-						case 'external':
-							if ( ! empty( $rule['external_url'] ) ) {
-								$image_id = $this->sideload_image( $rule['external_url'], $post_id );
-							}
-							break;
-						case 'media':
-						default:
-							$image_id = ! empty( $rule['image_id'] ) ? intval( $rule['image_id'] ) : null;
-							break;
-					}
+					$image_id = $this->resolve_rule_image_id( $post_id, $rule );
 
 					if ( $image_id ) {
 						$matched = true;

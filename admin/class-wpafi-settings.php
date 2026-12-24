@@ -107,6 +107,7 @@ class WPAFI_Settings {
 					'image_source'      => $image_source,
 					'image_id'          => intval( $rule['image_id'] ?? 0 ),
 					'external_url'      => isset( $rule['external_url'] ) ? esc_url_raw( $rule['external_url'] ) : '',
+					'external_alt'      => isset( $rule['external_alt'] ) ? sanitize_text_field( $rule['external_alt'] ) : '',
 					'include_video'     => isset( $rule['include_video'] ) ? 1 : 0,
 					'sideload_external' => isset( $rule['sideload_external'] ) ? 1 : 0,
 					'post_types'        => isset( $rule['post_types'] ) ? array_map( 'sanitize_text_field', (array) $rule['post_types'] ) : array(),

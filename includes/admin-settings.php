@@ -775,6 +775,7 @@ function wpafi_render_image_rule_card( $index, $rule, $categories, $tags, $post_
 	$image_id          = isset( $rule['image_id'] ) ? $rule['image_id'] : 0;
 	$image_source      = isset( $rule['image_source'] ) ? $rule['image_source'] : 'media';
 	$external_url      = isset( $rule['external_url'] ) ? $rule['external_url'] : '';
+	$external_alt      = isset( $rule['external_alt'] ) ? $rule['external_alt'] : '';
 	$condition_type    = isset( $rule['condition_type'] ) ? $rule['condition_type'] : '';
 	$condition_value   = isset( $rule['condition_value'] ) ? $rule['condition_value'] : '';
 	$selected_posts    = isset( $rule['post_types'] ) ? (array) $rule['post_types'] : array();
@@ -938,6 +939,15 @@ function wpafi_render_image_rule_card( $index, $rule, $categories, $tags, $post_
 					class="regular-text" />
 				<p class="description">
 					<?php esc_html_e( 'The image will be downloaded and saved to your Media Library.', 'sny-auto-featured-image' ); ?>
+				</p>
+
+				<label style="margin-top: 12px;"><?php esc_html_e( 'Alt Text (Optional):', 'sny-auto-featured-image' ); ?></label>
+				<input type="text" name="wpafi_options[wpafi_rules][<?php echo esc_attr( $index ); ?>][external_alt]"
+					value="<?php echo esc_attr( $external_alt ); ?>"
+					placeholder="<?php esc_attr_e( 'e.g., Featured banner for {post_title}', 'sny-auto-featured-image' ); ?>"
+					class="regular-text" />
+				<p class="description">
+					<?php esc_html_e( 'Saved as the image alt text when sideloaded to the Media Library. Supports {post_title}.', 'sny-auto-featured-image' ); ?>
 				</p>
 			</div>
 		</div>

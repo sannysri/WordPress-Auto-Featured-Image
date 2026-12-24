@@ -2194,7 +2194,8 @@
 	color: var(--wpafi-text);
 }
 
-.wpafi-external-url-input input[type="url"] {
+.wpafi-external-url-input input[type="url"],
+.wpafi-external-url-input input[type="text"] {
 	width: 100%;
 	padding: 10px 12px;
 	border: 1px solid var(--wpafi-border);
@@ -2202,7 +2203,8 @@
 	font-size: 14px;
 }
 
-.wpafi-external-url-input input[type="url"]:focus {
+.wpafi-external-url-input input[type="url"]:focus,
+.wpafi-external-url-input input[type="text"]:focus {
 	border-color: var(--wpafi-primary);
 	box-shadow: 0 0 0 2px rgba(34, 113, 177, 0.1);
 	outline: none;

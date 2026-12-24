@@ -222,4 +222,62 @@ class SideloadTest extends TestCase {
 		
 		$this->assertStringContainsString( '30', $method_source, 'Download timeout should be 30 seconds' );
 	}
+
+	/**
+	 * Test apply_image_alt_text stores sanitized static alt text and supports {post_title}.
+	 */
+	public function test_apply_image_alt_text_stores_alt_and_resolves_post_title(): void {
+		$reflection = new ReflectionClass( '\WPAFI_Admin' );
+		$method     = $reflection->getMethod( 'apply_image_alt_text' );
+		$method->setAccessible( true );
+
+		Functions\when( 'get_the_title' )->justReturn( 'My Awesome Post' );
+		Functions\when( 'sanitize_text_field' )->alias( function( $str ) {
+			return trim( strip_tags( (string) $str ) );
+		} );
+
+		Functions\expect( 'update_post_meta' )
+			->once()
+			->with( 555, '_wp_attachment_image_alt', 'Hero banner for My Awesome Post' );
+
+		$method->invoke( $this->admin, 555, 'Hero banner for <b>{post_title}</b>', 42, false );
+	}
+
+	/**
+	 * Test apply_image_alt_text respects existing alt text when only_if_empty is true.
+	 */
+	public function test_apply_image_alt_text_skips_when_already_set_and_only_if_empty(): void {
+		$reflection = new ReflectionClass( '\WPAFI_Admin' );
+		$method     = $reflection->getMethod( 'apply_image_alt_text' );
+		$method->setAccessible( true );
+
+		Functions\when( 'sanitize_text_field' )->alias( function( $str ) {
+			return trim( strip_tags( (string) $str ) );
+		} );
+		Functions\when( 'get_post_meta' )->justReturn( 'Existing Media Library Alt' );
+
+		Functions\expect( 'update_post_meta' )->never();
+
+		$method->invoke( $this->admin, 555, 'New Rule Alt', 42, true );
+	}
+
+	/**
+	 * Test apply_image_alt_text backfills alt text when existing alt is empty and only_if_empty is true.
+	 */
+	public function test_apply_image_alt_text_backfills_when_empty(): void {
+		$reflection = new ReflectionClass( '\WPAFI_Admin' );
+		$method     = $reflection->getMethod( 'apply_image_alt_text' );
+		$method->setAccessible( true );
+
+		Functions\when( 'sanitize_text_field' )->alias( function( $str ) {
+			return trim( strip_tags( (string) $str ) );
+		} );
+		Functions\when( 'get_post_meta' )->justReturn( '' );
+
+		Functions\expect( 'update_post_meta' )
+			->once()
+			->with( 555, '_wp_attachment_image_alt', 'Fallback Banner Alt' );
+
+		$method->invoke( $this->admin, 555, 'Fallback Banner Alt', 42, true );
+	}
 }
