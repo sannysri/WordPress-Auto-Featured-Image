@@ -222,4 +222,139 @@ class SideloadTest extends TestCase {
 		
 		$this->assertStringContainsString( '30', $method_source, 'Download timeout should be 30 seconds' );
 	}
+
+	/**
+	 * Test apply_image_alt_text stores sanitized static alt text with wp_slash().
+	 */
+	public function test_apply_image_alt_text_stores_slashed_sanitized_alt(): void {
+		$reflection = new ReflectionClass( '\WPAFI_Admin' );
+		$method     = $reflection->getMethod( 'apply_image_alt_text' );
+		$method->setAccessible( true );
+
+		Functions\when( 'sanitize_text_field' )->alias( function( $str ) {
+			return trim( strip_tags( (string) $str ) );
+		} );
+		Functions\when( 'wp_slash' )->alias( function( $value ) {
+			return addslashes( (string) $value );
+		} );
+
+		Functions\expect( 'update_post_meta' )
+			->once()
+			->with( 555, '_wp_attachment_image_alt', 'Company\\\\Banner Alt' );
+
+		$method->invoke( $this->admin, 555, 'Company\\Banner <b>Alt</b>', false );
+	}
+
+	/**
+	 * Test apply_image_alt_text respects existing alt text when only_if_empty is true.
+	 */
+	public function test_apply_image_alt_text_skips_when_already_set_and_only_if_empty(): void {
+		$reflection = new ReflectionClass( '\WPAFI_Admin' );
+		$method     = $reflection->getMethod( 'apply_image_alt_text' );
+		$method->setAccessible( true );
+
+		Functions\when( 'sanitize_text_field' )->alias( function( $str ) {
+			return trim( strip_tags( (string) $str ) );
+		} );
+		Functions\when( 'get_post_meta' )->justReturn( 'Existing Media Library Alt' );
+
+		Functions\expect( 'update_post_meta' )->never();
+
+		$method->invoke( $this->admin, 555, 'New Rule Alt', true );
+	}
+
+	/**
+	 * Test apply_image_alt_text backfills alt text when existing alt is empty and only_if_empty is true.
+	 */
+	public function test_apply_image_alt_text_backfills_when_empty(): void {
+		$reflection = new ReflectionClass( '\WPAFI_Admin' );
+		$method     = $reflection->getMethod( 'apply_image_alt_text' );
+		$method->setAccessible( true );
+
+		Functions\when( 'sanitize_text_field' )->alias( function( $str ) {
+			return trim( strip_tags( (string) $str ) );
+		} );
+		Functions\when( 'wp_slash' )->returnArg();
+		Functions\when( 'get_post_meta' )->justReturn( '' );
+
+		Functions\expect( 'update_post_meta' )
+			->once()
+			->with( 555, '_wp_attachment_image_alt', 'Fallback Banner Alt' );
+
+		$method->invoke( $this->admin, 555, 'Fallback Banner Alt', true );
+	}
+
+	/**
+	 * Test sideload_image across two posts with the same URL: fresh download sets alt,
+	 * second post reuses the attachment without re-downloading or overwriting alt text.
+	 */
+	public function test_sideload_image_reuses_attachment_across_posts_and_preserves_alt(): void {
+		$includes_dir = ABSPATH . 'wp-admin/includes/';
+		if ( ! is_dir( $includes_dir ) ) {
+			mkdir( $includes_dir, 0777, true );
+		}
+		foreach ( [ 'media.php', 'file.php', 'image.php' ] as $stub ) {
+			if ( ! file_exists( $includes_dir . $stub ) ) {
+				file_put_contents( $includes_dir . $stub, "<?php\n" );
+			}
+		}
+
+		$url        = 'https://example.com/banner.jpg';
+		$meta_store = [];
+		$attachments = [];
+
+		Functions\when( 'get_posts' )->alias( function( $args ) use ( &$attachments ) {
+			return $attachments;
+		} );
+		Functions\expect( 'download_url' )
+			->once()
+			->with( $url, 30 )
+			->andReturnUsing( function() {
+				return tempnam( sys_get_temp_dir(), 'wpafi_test_' );
+			} );
+		Functions\when( 'is_wp_error' )->justReturn( false );
+		Functions\when( 'wp_parse_url' )->alias( function( $u, $component = -1 ) {
+			return parse_url( $u, $component );
+		} );
+		Functions\when( 'wp_check_filetype' )->justReturn( [ 'ext' => 'jpg', 'type' => 'image/jpeg' ] );
+		Functions\expect( 'media_handle_sideload' )->once()->andReturnUsing( function( $file_array, $post_id ) use ( &$attachments ) {
+			$att     = new \stdClass();
+			$att->ID = 900;
+			$attachments = [ $att ];
+			return 900;
+		} );
+		Functions\when( 'wp_delete_file' )->alias( function( $path ) {
+			if ( file_exists( $path ) ) {
+				@unlink( $path );
+			}
+		} );
+		Functions\when( 'sanitize_text_field' )->alias( function( $str ) {
+			return trim( strip_tags( (string) $str ) );
+		} );
+		Functions\when( 'wp_slash' )->returnArg();
+		Functions\when( 'get_post_meta' )->alias( function( $post_id, $key, $single = false ) use ( &$meta_store ) {
+			return $meta_store[ $post_id ][ $key ] ?? '';
+		} );
+		Functions\when( 'update_post_meta' )->alias( function( $post_id, $key, $value ) use ( &$meta_store ) {
+			$meta_store[ $post_id ][ $key ] = $value;
+			return true;
+		} );
+
+		// 1. First post sideloads the image and stores static alt text.
+		$first_id = $this->admin->sideload_image( $url, 101, '', 'Default Banner Alt' );
+		$this->assertEquals( 900, $first_id );
+		$this->assertEquals( $url, $meta_store[900]['_wpafi_source_url'] );
+		$this->assertEquals( 'Default Banner Alt', $meta_store[900]['_wp_attachment_image_alt'] );
+
+		// 2. Second post with the same URL reuses attachment #900 without re-downloading or overwriting alt.
+		$second_id = $this->admin->sideload_image( $url, 102, '', 'Different Alt Should Not Clobber' );
+		$this->assertEquals( 900, $second_id );
+		$this->assertEquals( 'Default Banner Alt', $meta_store[900]['_wp_attachment_image_alt'] );
+
+		// 3. Reused attachment with empty alt gets backfilled cleanly without re-downloading.
+		$meta_store[900]['_wp_attachment_image_alt'] = '';
+		$third_id = $this->admin->sideload_image( $url, 103, '', 'Backfilled Banner Alt' );
+		$this->assertEquals( 900, $third_id );
+		$this->assertEquals( 'Backfilled Banner Alt', $meta_store[900]['_wp_attachment_image_alt'] );
+	}
 }

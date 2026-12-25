@@ -560,4 +560,76 @@ class AdminTest extends TestCase {
 		$this->assertEquals( 1, $assign_response['updated'] );
 		$this->assertEquals( 0, $assign_response['failed'] );
 	}
+
+	/**
+	 * Test external URL rules pass custom external_alt to sideload_image on single save and bulk assign.
+	 */
+	public function test_external_url_rule_passes_alt_text_to_sideload_image(): void {
+		$post_id = 202;
+		$rule    = [
+			'name'          => 'External Banner',
+			'enabled'       => 1,
+			'overwrite'     => 0,
+			'image_source'  => 'external',
+			'external_url'  => 'https://cdn.example.com/banner.jpg',
+			'external_alt'  => 'Custom Banner Alt',
+			'post_types'    => [ 'post' ],
+			'categories'    => [],
+			'tags'          => [],
+			'post_statuses' => [ 'publish' ],
+		];
+
+		$GLOBALS['wp_test_options']['wpafi_options'] = [ 'wpafi_rules' => [ $rule ] ];
+
+		$mock_post              = new \stdClass();
+		$mock_post->ID          = $post_id;
+		$mock_post->post_type   = 'post';
+		$mock_post->post_status = 'publish';
+
+		Functions\when( 'wpafi_has_pro_features' )->justReturn( false );
+		Functions\when( 'wp_is_post_revision' )->justReturn( false );
+		Functions\when( 'wp_is_post_autosave' )->justReturn( false );
+		Functions\when( 'get_post' )->justReturn( $mock_post );
+		Functions\when( 'has_post_thumbnail' )->justReturn( false );
+
+		$admin_spy = $this->getMockBuilder( '\WPAFI_Admin' )
+			->disableOriginalConstructor()
+			->onlyMethods( [ 'sideload_image' ] )
+			->getMock();
+
+		$admin_spy->expects( $this->exactly( 2 ) )
+			->method( 'sideload_image' )
+			->with(
+				$this->equalTo( 'https://cdn.example.com/banner.jpg' ),
+				$this->equalTo( $post_id ),
+				$this->equalTo( '' ),
+				$this->equalTo( 'Custom Banner Alt' )
+			)
+			->willReturn( 888 );
+
+		Functions\expect( 'set_post_thumbnail' )
+			->twice()
+			->with( $post_id, 888 )
+			->andReturn( true );
+
+		// 1. Single post save path.
+		$admin_spy->wpafi_set_thumbnail( $post_id );
+
+		// 2. Bulk assign path.
+		$_POST['ruleIdx']                     = '0';
+		$_POST['nonce']                       = 'valid_nonce';
+		$GLOBALS['wp_test_query_posts']       = [ $post_id ];
+		$GLOBALS['wp_test_query_found_posts'] = 1;
+
+		Functions\when( 'check_ajax_referer' )->justReturn( true );
+		Functions\when( 'current_user_can' )->justReturn( true );
+		Functions\when( 'sanitize_text_field' )->returnArg();
+		Functions\when( 'wp_unslash' )->returnArg();
+		Functions\when( 'absint' )->alias( function( $val ) {
+			return abs( intval( $val ) );
+		} );
+		Functions\when( 'wp_send_json_success' )->justReturn( true );
+
+		$admin_spy->ajax_bulk_assign();
+	}
 }

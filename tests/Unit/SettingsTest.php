@@ -236,6 +236,7 @@ class SettingsTest extends TestCase {
 					'image_source'      => 'external',
 					'image_id'          => '123',
 					'external_url'      => 'https://example.com/image.jpg',
+					'external_alt'      => '  Banner <b>Alt</b> Text  ',
 					'include_video'     => '1',
 					'sideload_external' => '1',
 					'post_types'        => [ 'post', 'page' ],
@@ -254,6 +255,7 @@ class SettingsTest extends TestCase {
 		$this->assertEquals( 'external', $rule['image_source'] );
 		$this->assertEquals( 123, $rule['image_id'] );
 		$this->assertEquals( 'https://example.com/image.jpg', $rule['external_url'] );
+		$this->assertEquals( 'Banner Alt Text', $rule['external_alt'] );
 		$this->assertEquals( 1, $rule['include_video'] );
 		$this->assertEquals( 1, $rule['sideload_external'] );
 		$this->assertEquals( [ 'post', 'page' ], $rule['post_types'] );

@@ -5,7 +5,7 @@ Donate link: https://sanny.dev/?utm_source=wordpress_org&utm_medium=plugin&utm_c
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -89,6 +89,10 @@ Yes! In the Settings tab, enable the "Show featured image column in posts list" 
 
 == Changelog ==
 
+= 2.1.2 =
+* NEW: Optional Alt Text field for External URL image rules to improve accessibility and SEO when sideloading images to the Media Library.
+* IMPROVED: Unified rule image resolution across single-post saves and bulk assignment, and backfilling empty alt text when reusing previously sideloaded URLs.
+
 = 2.1.1 =
 * IMPROVED: Admin interface refinements and user feedback options.
 * FIX: Rule form validation when saving content extraction and external image rules.
@@ -154,6 +158,9 @@ Yes! In the Settings tab, enable the "Show featured image column in posts list" 
 * First release.
 
 == Upgrade Notice ==
+
+= 2.1.2 =
+Adds optional custom Alt Text support for External URL image rules.
 
 = 2.1.1 =
 Maintenance release: fixes rule form validation and refines admin interface options.
