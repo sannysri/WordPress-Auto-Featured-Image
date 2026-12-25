@@ -23,7 +23,7 @@ if ( ! defined( 'WPAFI_TESTING' ) ) {
 }
 
 if ( ! defined( 'WPAFI_VERSION' ) ) {
-	define( 'WPAFI_VERSION', '2.1.1' );
+	define( 'WPAFI_VERSION', '2.1.2' );
 }
 
 if ( ! defined( 'WPAFI_PLUGIN_DIR' ) ) {
