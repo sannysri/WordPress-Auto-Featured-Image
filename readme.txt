@@ -3,7 +3,7 @@ Contributors: sanny_rss
 Tags: auto featured image, featured image, first image, video thumbnail, bulk thumbnail
 Donate link: https://sanny.dev/?utm_source=wordpress_org&utm_medium=plugin&utm_campaign=auto-featured-image&utm_content=donate
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 2.1.2
 License: GPLv2 or later
