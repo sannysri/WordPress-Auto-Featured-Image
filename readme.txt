@@ -5,7 +5,7 @@ Donate link: https://sanny.dev/?utm_source=wordpress_org&utm_medium=plugin&utm_c
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.1.2
+Stable tag: 2.1.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,7 +27,7 @@ Never publish a post without a featured image again. This lightweight plugin aut
 * **Safe Sideloading** - Optionally download and save external images directly to your WordPress Media Library.
 * **Bulk Preview & Apply** - Dry-run preview of thumbnail assignments with detailed reasons before applying up to 50 posts at a time.
 * **Admin Post List Column** - View featured image thumbnails directly from your post and page listing tables with configurable sizes.
-* **Non-Destructive & Smart Overwrite** - Preserve existing hand-set thumbnails or selectively overwrite when needed.
+* **Non-Destructive by Default** - Preserve existing featured images or toggle per-rule overwrite when needed.
 * **Lightweight & Fast** - Built with native WordPress APIs, no bloat, and minimal database queries.
 
 #### Quick Setup
@@ -43,6 +43,19 @@ Never publish a post without a featured image again. This lightweight plugin aut
 * **News Sites** - Never have a missing image in article feeds
 * **WooCommerce Stores** - Default product images for quick imports
 * **Developers** - Clean solution for client sites
+
+#### SNY Auto Featured Image Pro
+
+Looking for agency-scale workflows and rollback safety? **[SNY Auto Featured Image Pro](https://sanny.dev/plugins/sny-auto-featured-image-pro/?utm_source=wordpress_org&utm_medium=readme&utm_campaign=pro-upgrade)** extends the free plugin with:
+
+* **Full Library Dry Run** - Preview proposed changes across your entire post library before making any database writes.
+* **30-Day 1-Click Bulk Undo** - Safely roll back any batch or individual post update (automatically skipping externally edited thumbnails).
+* **Unlimited Rules & Drag-and-Drop Priority** - Organize as many conditional rules as your site needs.
+* **Unlimited Bulk Processing** - Process large archives without batch-size caps.
+* **Smart Overwrite Guard** - Protect manually uploaded featured images while allowing rules to refresh auto-assigned thumbnails.
+* **WP-CLI Automation** - Run `wp sny-afi dry-run`, `apply`, and `undo` directly from the command line.
+
+[Learn more about SNY Auto Featured Image Pro &rarr;](https://sanny.dev/plugins/sny-auto-featured-image-pro/?utm_source=wordpress_org&utm_medium=readme&utm_campaign=pro-upgrade)
 
 #### Documentation & Support
 
@@ -87,7 +100,15 @@ The Bulk Operations tab provides a safe dry-run preview. Before making any chang
 
 Yes! In the Settings tab, enable the "Show featured image column in posts list" option. You can customize the thumbnail size (30–150px) and choose which post types display the thumbnail column.
 
+= What is included in SNY Auto Featured Image Pro? =
+
+[SNY Auto Featured Image Pro](https://sanny.dev/plugins/sny-auto-featured-image-pro/?utm_source=wordpress_org&utm_medium=readme&utm_campaign=pro-faq) is an optional companion add-on that adds Full Library Dry Run, a 30-Day 1-Click Undo Log, unlimited conditional rules with drag-and-drop priority, unlimited bulk processing, Smart Overwrite Guard, and WP-CLI commands (`wp sny-afi`).
+
 == Changelog ==
+
+= 2.1.3 =
+* IMPROVED: Updated rule-matching and bulk-target helper visibility for add-on and extension compatibility.
+* IMPROVED: Verified compatibility with WordPress 7.2.
 
 = 2.1.2 =
 * NEW: Optional Alt Text field for External URL image rules to improve accessibility and SEO when sideloading images to the Media Library.
@@ -158,6 +179,9 @@ Yes! In the Settings tab, enable the "Show featured image column in posts list" 
 * First release.
 
 == Upgrade Notice ==
+
+= 2.1.3 =
+Improves extensibility hooks for add-on compatibility and confirms compatibility with WordPress 7.2.
 
 = 2.1.2 =
 Adds optional custom Alt Text support for External URL image rules.

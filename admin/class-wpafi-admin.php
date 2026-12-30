@@ -200,13 +200,13 @@ class WPAFI_Admin {
 				'bulk_processing'    => esc_html__( 'Processing...', 'sny-auto-featured-image' ),
 				'bulk_confirm'       => esc_html__( 'This will update featured images for all matching posts. Continue?', 'sny-auto-featured-image' ),
 				'max_rules'          => $has_pro_features ? 999 : 2,
-				'max_rules_message'  => esc_html__( 'More conditional rules coming in Pro!', 'sny-auto-featured-image' ),
+				'max_rules_message'  => esc_html__( 'Upgrade to Pro for unlimited conditional rules!', 'sny-auto-featured-image' ),
 				'select_image_title' => esc_html__( 'Select Featured Image', 'sny-auto-featured-image' ),
 				'categories'         => $categories_arr,
 				'post_types'         => $post_types_arr,
 				'show_pro_teasers'   => $show_pro_teasers,
 				'upgrade_url'        => esc_url( $upgrade_url ),
-				'upgrade_text'       => esc_html__( 'More rules in Pro (Coming Soon)', 'sny-auto-featured-image' ),
+				'upgrade_text'       => esc_html__( 'Upgrade to Pro for unlimited rules', 'sny-auto-featured-image' ),
 			)
 		);
 	}
@@ -347,7 +347,7 @@ class WPAFI_Admin {
 	 * @param array $rule    The rule to check.
 	 * @return bool True if rule matches.
 	 */
-	private function does_rule_match( $post_id, $rule ) {
+	public function does_rule_match( $post_id, $rule ) {
 		$post = get_post( $post_id );
 		if ( ! $post ) {
 			return false;
@@ -638,7 +638,7 @@ class WPAFI_Admin {
 	 * @param array $rule    The matched rule configuration.
 	 * @return int|false|null Attachment ID or false/null when unavailable.
 	 */
-	private function resolve_rule_image_id( $post_id, $rule ) {
+	public function resolve_rule_image_id( $post_id, $rule ) {
 		$image_source = isset( $rule['image_source'] ) ? $rule['image_source'] : 'media';
 
 		switch ( $image_source ) {
@@ -831,7 +831,7 @@ class WPAFI_Admin {
 	 * @param array  $options Plugin options.
 	 * @return array Array with 'target_rules', 'target_post_types', and 'query_args'.
 	 */
-	private function get_bulk_targets( $rule_idx, $options ) {
+	public function get_bulk_targets( $rule_idx, $options ) {
 		$target_rules = array();
 		if ( 'all' === $rule_idx ) {
 			$target_rules = ! empty( $options['wpafi_rules'] ) ? $options['wpafi_rules'] : array();

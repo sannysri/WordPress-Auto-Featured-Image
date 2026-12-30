@@ -36,7 +36,7 @@ $upgrade_url_showcase = add_query_arg(
 	array(
 		'utm_source'   => 'plugin',
 		'utm_medium'   => 'rules-showcase',
-		'utm_campaign' => 'pro-roadmap',
+		'utm_campaign' => 'pro-upgrade',
 	),
 	$base_upgrade_url
 );
@@ -91,7 +91,7 @@ $post_statuses        = array(
 		<a href="<?php echo esc_url( $upgrade_url_header ); ?>"
 			class="wpafi-upgrade-btn" target="_blank">
 			<span class="dashicons dashicons-star-filled"></span>
-			<?php esc_html_e( 'Pro Coming Soon', 'sny-auto-featured-image' ); ?>
+			<?php esc_html_e( 'Upgrade to Pro', 'sny-auto-featured-image' ); ?>
 		</a>
 		<?php endif; ?>
 	</div>
@@ -179,7 +179,7 @@ $post_statuses        = array(
 								<?php if ( $show_pro_teasers ) : ?>
 							<span class="wpafi-rule-limit-upgrade">
 								— <a href="<?php echo esc_url( $upgrade_url_rules ); ?>"
-									target="_blank"><?php esc_html_e( 'More rules in Pro (Coming Soon)', 'sny-auto-featured-image' ); ?></a>
+									target="_blank"><?php esc_html_e( 'Upgrade to Pro for unlimited rules', 'sny-auto-featured-image' ); ?></a>
 							</span>
 							<?php endif; ?>
 							<?php else : ?>
@@ -205,7 +205,7 @@ $post_statuses        = array(
 					<div class="wpafi-pro-showcase">
 						<div class="wpafi-pro-showcase-header">
 							<span class="dashicons dashicons-star-filled"></span>
-							<h3><?php esc_html_e( 'Coming Soon in Pro', 'sny-auto-featured-image' ); ?></h3>
+							<h3><?php esc_html_e( 'Unlock More with SNY Auto Featured Image Pro', 'sny-auto-featured-image' ); ?></h3>
 						</div>
 						<div class="wpafi-pro-showcase-grid">
 							<div class="wpafi-pro-showcase-item">
@@ -228,7 +228,7 @@ $post_statuses        = array(
 							<a href="<?php echo esc_url( $upgrade_url_showcase ); ?>"
 								class="button button-primary button-hero" target="_blank">
 								<span class="dashicons dashicons-star-filled"></span>
-								<?php esc_html_e( 'View Pro Roadmap', 'sny-auto-featured-image' ); ?>
+								<?php esc_html_e( 'Upgrade to Pro', 'sny-auto-featured-image' ); ?>
 							</a>
 						</div>
 					</div>
@@ -611,16 +611,16 @@ $post_statuses        = array(
 											</div>
 										</div>
 										<div class="wpafi-pro-support-feature">
-											<span class="dashicons dashicons-video-alt3"></span>
+											<span class="dashicons dashicons-shield-alt"></span>
 											<div>
-												<strong><?php esc_html_e( 'Video Tutorials', 'sny-auto-featured-image' ); ?></strong>
-												<p><?php esc_html_e( 'Access exclusive step-by-step video guides.', 'sny-auto-featured-image' ); ?></p>
+												<strong><?php esc_html_e( 'Dry Run & 30-Day Undo', 'sny-auto-featured-image' ); ?></strong>
+												<p><?php esc_html_e( 'Preview full-library changes safely and roll back any batch in 1 click.', 'sny-auto-featured-image' ); ?></p>
 											</div>
 										</div>
 									</div>
 									<a href="<?php echo esc_url( $upgrade_url_help ); ?>" target="_blank" class="button button-primary button-hero wpafi-unlock-btn">
 										<span class="dashicons dashicons-unlock"></span>
-										<span><?php esc_html_e( 'View Pro Roadmap', 'sny-auto-featured-image' ); ?></span>
+										<span><?php esc_html_e( 'Upgrade to Pro', 'sny-auto-featured-image' ); ?></span>
 									</a>
 								</div>
 							</div>
@@ -671,7 +671,7 @@ $post_statuses        = array(
 				<div class="wpafi-card-header">
 					<h2>
 						<span class="dashicons dashicons-star-filled"></span>
-						<?php esc_html_e( 'Pro Coming Soon', 'sny-auto-featured-image' ); ?>
+						<?php esc_html_e( 'SNY Auto Featured Image Pro', 'sny-auto-featured-image' ); ?>
 					</h2>
 				</div>
 				<div class="wpafi-card-body">
@@ -691,7 +691,7 @@ $post_statuses        = array(
 					</ul>
 					<a href="<?php echo esc_url( $upgrade_url_sidebar ); ?>"
 						class="button button-primary wpafi-pro-cta" target="_blank">
-						<?php esc_html_e( 'Pro Features Coming Soon', 'sny-auto-featured-image' ); ?>
+						<?php esc_html_e( 'Upgrade to Pro', 'sny-auto-featured-image' ); ?>
 					</a>
 				</div>
 			</div>
