@@ -25,7 +25,7 @@ Never publish a post without a featured image again. This lightweight plugin aut
 
 ## Quick Setup
 
-1. Go to **Settings → SNY AFI**
+1. Go to **SNY AFI** in your WordPress admin sidebar (or **SNY AFI → Settings**)
 2. In the **Image Rules** tab, add a rule selecting your image source (Media Library, First Image in Content, or External URL)
 3. Choose your target post types, categories, or tags
 4. Visit **Bulk Operations** to preview and apply to existing posts, or simply publish new content!

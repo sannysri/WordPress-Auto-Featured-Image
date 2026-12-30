@@ -28,7 +28,8 @@ class VideoThumbnailTest extends TestCase {
 
 		if ( ! class_exists( '\WPAFI_Admin', false ) ) {
 			Functions\when( 'add_action' )->justReturn( true );
-			Functions\when( 'add_options_page' )->justReturn( true );
+			Functions\when( 'add_menu_page' )->justReturn( true );
+			Functions\when( 'add_submenu_page' )->justReturn( true );
 			Functions\when( 'plugin_dir_path' )->alias( function( $file ) {
 				return dirname( $file ) . '/';
 			});
@@ -156,5 +157,24 @@ class VideoThumbnailTest extends TestCase {
 		$result = $this->admin->get_video_thumbnail_from_content( 123, false );
 
 		$this->assertFalse( $result );
+	}
+
+	/**
+	 * Test Vimeo thumbnail uses cached transient before hitting HTTP API.
+	 */
+	public function test_vimeo_thumbnail_uses_transient_cache(): void {
+		Functions\when( 'get_transient' )->alias(
+			function ( $key ) {
+				return 'wpafi_vimeo_thumb_123456789' === $key ? 'https://i.vimeocdn.com/video/cached_1280x720.jpg' : false;
+			}
+		);
+		Functions\expect( 'wp_remote_get' )->never();
+
+		$reflection = new ReflectionClass( $this->admin );
+		$method     = $reflection->getMethod( 'get_vimeo_thumbnail' );
+		$method->setAccessible( true );
+
+		$url = $method->invoke( $this->admin, '123456789' );
+		$this->assertSame( 'https://i.vimeocdn.com/video/cached_1280x720.jpg', $url );
 	}
 }

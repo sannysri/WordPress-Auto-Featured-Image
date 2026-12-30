@@ -34,7 +34,8 @@ class RuleMatchingTest extends TestCase {
 
 		if ( ! class_exists( '\WPAFI_Admin', false ) ) {
 			Functions\when( 'add_action' )->justReturn( true );
-			Functions\when( 'add_options_page' )->justReturn( true );
+			Functions\when( 'add_menu_page' )->justReturn( true );
+			Functions\when( 'add_submenu_page' )->justReturn( true );
 			Functions\when( 'plugin_dir_path' )->alias( function( $file ) {
 				return dirname( $file ) . '/';
 			});
@@ -323,5 +324,52 @@ class RuleMatchingTest extends TestCase {
 		$result = $this->admin->get_image_from_rules( 123, $rules );
 
 		$this->assertEquals( 200, $result ); // Second rule (first has no image_id)
+	}
+
+	/**
+	 * Test get_bulk_targets includes all public non-attachment post types and publish status when any rule leaves them open.
+	 */
+	public function test_get_bulk_targets_merges_open_and_restricted_rules(): void {
+		$options = [
+			'wpafi_rules' => [
+				[
+					'enabled'       => 1,
+					'post_types'    => [ 'post' ],
+					'categories'    => [ 'tech' ],
+					'tags'          => [],
+					'post_statuses' => [ 'draft' ],
+					'image_source'  => 'media',
+					'image_id'      => 101,
+				],
+				[
+					'enabled'       => 1,
+					'post_types'    => [], // Empty = all post types.
+					'categories'    => [],
+					'tags'          => [],
+					'post_statuses' => [], // Empty = default 'publish'.
+					'image_source'  => 'media',
+					'image_id'      => 102,
+				],
+			],
+		];
+
+		$GLOBALS['wp_test_post_types'] = [
+			'post'       => 'post',
+			'page'       => 'page',
+			'product'    => 'product',
+			'attachment' => 'attachment',
+		];
+
+		try {
+			$result = $this->admin->get_bulk_targets( 'all', $options );
+		} finally {
+			unset( $GLOBALS['wp_test_post_types'] );
+		}
+
+		$this->assertEquals( [ 'post', 'page', 'product' ], $result['query_args']['post_type'] );
+		$this->assertNotContains( 'attachment', $result['query_args']['post_type'] );
+		$this->assertContains( 'draft', $result['query_args']['post_status'] );
+		$this->assertContains( 'publish', $result['query_args']['post_status'] );
+		$this->assertArrayNotHasKey( 'tax_query', $result['query_args'] );
 	}
 }

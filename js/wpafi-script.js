@@ -136,9 +136,9 @@ jQuery(document).ready(function ($) {
 
 	(function () {
 		// Check both our hidden container AND any auto-injected notices by WordPress.
-		// Exclude review notice - it should stay as a banner.
+		// Exclude review and menu-moved notices - they stay as banners.
 		const $allNotices = $(
-			'#wpafi-settings-messages .notice, .wpafi-settings-wrap .notice:not(.wpafi-review-notice), .wpafi-settings-wrap .updated, .wpafi-settings-wrap .error'
+			'#wpafi-settings-messages .notice, .wpafi-settings-wrap .notice:not(.wpafi-review-notice):not(.wpafi-menu-moved-notice), .wpafi-settings-wrap .updated, .wpafi-settings-wrap .error'
 		);
 
 		$allNotices.each(function () {

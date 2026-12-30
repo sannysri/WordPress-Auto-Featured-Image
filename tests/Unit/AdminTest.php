@@ -32,7 +32,8 @@ class AdminTest extends TestCase {
 		if ( ! class_exists( '\WPAFI_Admin', false ) ) {
 			// Mock all WordPress functions that might be called.
 			Functions\when( 'add_action' )->justReturn( true );
-			Functions\when( 'add_options_page' )->justReturn( true );
+			Functions\when( 'add_menu_page' )->justReturn( true );
+			Functions\when( 'add_submenu_page' )->justReturn( true );
 			Functions\when( 'plugin_dir_path' )->alias( function( $file ) {
 				return dirname( $file ) . '/';
 			});
@@ -631,5 +632,43 @@ class AdminTest extends TestCase {
 		Functions\when( 'wp_send_json_success' )->justReturn( true );
 
 		$admin_spy->ajax_bulk_assign();
+	}
+
+	/**
+	 * Test legacy Settings -> SNY AFI redirect URL computation.
+	 */
+	public function test_get_legacy_redirect_url_for_bookmarked_pages(): void {
+		Functions\when( 'admin_url' )->alias( function( $path = '' ) {
+			return 'https://example.com/wp-admin/' . ltrim( (string) $path, '/' );
+		} );
+		Functions\when( 'sanitize_key' )->alias( function( $key ) {
+			return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) );
+		} );
+		Functions\when( 'sanitize_text_field' )->returnArg();
+
+		$this->assertSame(
+			'https://example.com/wp-admin/admin.php?page=wp_auto_featured_image',
+			$this->admin->get_legacy_redirect_url( 'options-general.php', [ 'page' => 'wp_auto_featured_image' ] )
+		);
+
+		$this->assertSame(
+			'https://example.com/wp-admin/admin.php?page=wp_auto_featured_image-account',
+			$this->admin->get_legacy_redirect_url( 'options-general.php', [ 'page' => 'wp_auto_featured_image-account' ] )
+		);
+
+		$this->assertSame(
+			'https://example.com/wp-admin/admin.php?page=wp_auto_featured_image-pricing&tab=plans',
+			$this->admin->get_legacy_redirect_url( 'options-general.php', [ 'page' => 'wp_auto_featured_image-pricing', 'tab' => 'plans' ] )
+		);
+
+		$this->assertSame(
+			'',
+			$this->admin->get_legacy_redirect_url( 'options-general.php', [ 'page' => 'other-plugin' ] )
+		);
+
+		$this->assertSame(
+			'',
+			$this->admin->get_legacy_redirect_url( 'admin.php', [ 'page' => 'wp_auto_featured_image' ] )
+		);
 	}
 }

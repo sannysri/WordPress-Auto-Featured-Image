@@ -279,7 +279,7 @@ class WPAFI_Settings {
 		$has_pro = function_exists( 'wpafi_has_pro_features' ) && wpafi_has_pro_features();
 		if ( ! $has_pro ) {
 			echo '<p class="description"><strong>' . esc_html__( 'Free version: 2 rules maximum.', 'sny-auto-featured-image' ) . '</strong> ';
-			echo '<a href="https://sanny.dev/plugins/sny-auto-featured-image-pro/?utm_source=plugin&utm_medium=rules&utm_campaign=roadmap" target="_blank">' . esc_html__( 'More rules coming in Pro', 'sny-auto-featured-image' ) . '</a></p>';
+			echo '<a href="https://sanny.dev/plugins/sny-auto-featured-image-pro/?utm_source=plugin&utm_medium=rules&utm_campaign=pro-upgrade" target="_blank">' . esc_html__( 'Upgrade to Pro for unlimited rules', 'sny-auto-featured-image' ) . '</a></p>';
 		}
 	}
 
