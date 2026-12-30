@@ -665,7 +665,7 @@ foreach ( $browser_ready as $pid ) {
 	echo "  #$pid " . get_the_title( $pid ) . "\n";
 }
 echo "Edit: " . admin_url( 'edit.php?s=%5BAFI-E2E%5D' ) . "\n";
-echo "Settings: " . admin_url( 'options-general.php?page=wp_auto_featured_image' ) . "\n";
+echo "Settings: " . admin_url( 'admin.php?page=wp_auto_featured_image' ) . "\n";
 
 if ( $GLOBALS['e2e_fail'] > 0 ) {
 	exit( 1 );

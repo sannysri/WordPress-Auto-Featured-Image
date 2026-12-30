@@ -154,7 +154,7 @@ class WPAFI_Review_Notice {
 			return true;
 		}
 
-		$allowed_bases = array( 'settings_page_wp_auto_featured_image', 'toplevel_page_wpafi-settings', 'dashboard', 'edit' );
+		$allowed_bases = array( 'toplevel_page_wp_auto_featured_image', 'settings_page_wp_auto_featured_image', 'toplevel_page_wpafi-settings', 'dashboard', 'edit' );
 		return in_array( $screen->base, $allowed_bases, true );
 	}
 

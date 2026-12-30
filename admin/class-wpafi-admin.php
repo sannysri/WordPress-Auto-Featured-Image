@@ -19,6 +19,10 @@ class WPAFI_Admin {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
 		add_action( 'save_post', array( $this, 'wpafi_set_thumbnail' ) );
 		add_action( 'admin_menu', array( $this, 'add_admin_page' ) );
+		add_action( 'admin_init', array( $this, 'redirect_legacy_settings_page' ) );
+		add_action( 'admin_init', array( $this, 'handle_menu_moved_notice_state' ) );
+		add_action( 'admin_notices', array( $this, 'display_menu_moved_notice' ) );
+		add_action( 'wp_ajax_wpafi_dismiss_menu_moved_notice', array( $this, 'ajax_dismiss_menu_moved_notice' ) );
 
 		// AJAX handlers for bulk operations.
 		add_action( 'wp_ajax_wpafi_bulk_assign', array( $this, 'ajax_bulk_assign' ) );
@@ -102,13 +106,194 @@ class WPAFI_Admin {
 	 * Add admin page to the WordPress dashboard menu.
 	 */
 	public function add_admin_page() {
-		add_options_page(
+		add_menu_page(
 			'SNY Auto Featured Image Settings',
 			'SNY AFI',
 			'manage_options',
 			'wp_auto_featured_image',
-			array( $this, 'render_admin_page' )
+			array( $this, 'render_admin_page' ),
+			'dashicons-format-image',
+			81
 		);
+
+		if ( function_exists( 'add_submenu_page' ) ) {
+			add_submenu_page(
+				'wp_auto_featured_image',
+				'SNY Auto Featured Image Settings',
+				__( 'Settings', 'sny-auto-featured-image' ),
+				'manage_options',
+				'wp_auto_featured_image',
+				array( $this, 'render_admin_page' )
+			);
+		}
+	}
+
+	/**
+	 * Compute the new top-level admin URL when visiting a bookmarked legacy Settings URL.
+	 *
+	 * @param string $pagenow      Current admin filename.
+	 * @param array  $query_params Query parameters from the request.
+	 * @return string Redirect URL or empty string when no redirect applies.
+	 */
+	public function get_legacy_redirect_url( $pagenow, $query_params = array() ) {
+		if ( 'options-general.php' !== $pagenow || empty( $query_params['page'] ) || ! is_scalar( $query_params['page'] ) ) {
+			return '';
+		}
+
+		$page         = sanitize_key( (string) $query_params['page'] );
+		$legacy_slugs = array(
+			'wp_auto_featured_image',
+			'wp_auto_featured_image-account',
+			'wp_auto_featured_image-contact',
+			'wp_auto_featured_image-pricing',
+		);
+
+		if ( ! in_array( $page, $legacy_slugs, true ) ) {
+			return '';
+		}
+
+		$args = array( 'page' => $page );
+		foreach ( $query_params as $key => $value ) {
+			if ( 'page' === $key || ! is_scalar( $value ) ) {
+				continue;
+			}
+			$safe_key = sanitize_key( (string) $key );
+			if ( '' !== $safe_key ) {
+				$args[ $safe_key ] = sanitize_text_field( (string) $value );
+			}
+		}
+
+		return add_query_arg( $args, admin_url( 'admin.php' ) );
+	}
+
+	/**
+	 * Redirect legacy Settings -> SNY AFI bookmarks to the top-level SNY AFI menu.
+	 *
+	 * @return void
+	 */
+	public function redirect_legacy_settings_page() {
+		if ( wp_doing_ajax() || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		global $pagenow;
+		$query_params = array();
+		foreach ( $_GET as $key => $value ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			if ( is_scalar( $value ) ) {
+				$query_params[ sanitize_key( (string) $key ) ] = sanitize_text_field( wp_unslash( (string) $value ) );
+			}
+		}
+
+		$redirect_url = $this->get_legacy_redirect_url( (string) $pagenow, $query_params );
+		if ( '' !== $redirect_url ) {
+			wp_safe_redirect( $redirect_url, 301 );
+			exit;
+		}
+	}
+
+	/**
+	 * Suppress the menu-moved notice on brand-new installs and handle fallback dismissal.
+	 *
+	 * @return void
+	 */
+	public function handle_menu_moved_notice_state() {
+		if ( wp_doing_ajax() || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		if ( isset( $_GET['wpafi_dismiss_menu_moved'] ) && isset( $_GET['_wpnonce'] ) ) {
+			$nonce = sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) );
+			if ( wp_verify_nonce( $nonce, 'wpafi_menu_moved_nonce' ) ) {
+				update_option( 'wpafi_menu_moved_dismissed', '1', false );
+				wp_safe_redirect( remove_query_arg( array( 'wpafi_dismiss_menu_moved', '_wpnonce' ) ) );
+				exit;
+			}
+		}
+
+		if ( false === get_option( 'wpafi_menu_moved_dismissed' ) ) {
+			$existing_options = get_option( 'wpafi_options' );
+			if ( empty( $existing_options ) ) {
+				update_option( 'wpafi_menu_moved_dismissed', '1', false );
+			}
+		}
+	}
+
+	/**
+	 * AJAX handler to permanently dismiss the one-time menu-moved notice.
+	 *
+	 * @return void
+	 */
+	public function ajax_dismiss_menu_moved_notice() {
+		check_ajax_referer( 'wpafi_menu_moved_nonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( null, 403 );
+		}
+
+		update_option( 'wpafi_menu_moved_dismissed', '1', false );
+		wp_send_json_success();
+	}
+
+	/**
+	 * Show a one-time dismissible notice informing upgrading users of the new top-level SNY AFI menu.
+	 *
+	 * @return void
+	 */
+	public function display_menu_moved_notice() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		if ( '1' === (string) get_option( 'wpafi_menu_moved_dismissed' ) ) {
+			return;
+		}
+
+		if ( empty( get_option( 'wpafi_options' ) ) ) {
+			return;
+		}
+
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen ) {
+			return;
+		}
+
+		$allowed_bases = array( 'dashboard', 'plugins', 'options-general', 'toplevel_page_wp_auto_featured_image' );
+		if ( ! in_array( $screen->base, $allowed_bases, true ) ) {
+			return;
+		}
+
+		$settings_url = admin_url( 'admin.php?page=wp_auto_featured_image' );
+		$dismiss_url  = wp_nonce_url( add_query_arg( 'wpafi_dismiss_menu_moved', '1' ), 'wpafi_menu_moved_nonce' );
+		$ajax_nonce   = wp_create_nonce( 'wpafi_menu_moved_nonce' );
+		?>
+		<div class="notice notice-info wpafi-menu-moved-notice is-dismissible" data-nonce="<?php echo esc_attr( $ajax_nonce ); ?>">
+			<p>
+				<strong><?php esc_html_e( 'SNY Auto Featured Image has moved:', 'sny-auto-featured-image' ); ?></strong>
+				<?php esc_html_e( 'SNY AFI now has its own top-level menu in your WordPress admin sidebar (previously under Settings → SNY AFI). Existing bookmarks redirect automatically.', 'sny-auto-featured-image' ); ?>
+			</p>
+			<p>
+				<?php if ( 'toplevel_page_wp_auto_featured_image' !== $screen->id ) : ?>
+					<a href="<?php echo esc_url( $settings_url ); ?>" class="button button-primary button-small" style="margin-right: 8px;">
+						<?php esc_html_e( 'Open SNY AFI', 'sny-auto-featured-image' ); ?>
+					</a>
+				<?php endif; ?>
+				<a href="<?php echo esc_url( $dismiss_url ); ?>" class="button button-secondary button-small">
+					<?php esc_html_e( 'Dismiss', 'sny-auto-featured-image' ); ?>
+				</a>
+			</p>
+		</div>
+		<script>
+		jQuery( function( $ ) {
+			$( document ).on( 'click', '.wpafi-menu-moved-notice .notice-dismiss', function() {
+				var $notice = $( this ).closest( '.wpafi-menu-moved-notice' );
+				$.post( ajaxurl, {
+					action: 'wpafi_dismiss_menu_moved_notice',
+					_ajax_nonce: $notice.data( 'nonce' )
+				} );
+			} );
+		} );
+		</script>
+		<?php
 	}
 
 	/**
@@ -135,7 +320,7 @@ class WPAFI_Admin {
 		}
 
 		// Restrict all main styles and scripts strictly to the plugin settings screen.
-		if ( 'settings_page_wp_auto_featured_image' !== $screen->id ) {
+		if ( 'toplevel_page_wp_auto_featured_image' !== $screen->id ) {
 			return;
 		}
 

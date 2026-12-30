@@ -32,7 +32,7 @@ Never publish a post without a featured image again. This lightweight plugin aut
 
 #### Quick Setup
 
-1. Go to **Settings > SNY AFI**
+1. Go to **SNY AFI** in your WordPress admin sidebar (or **SNY AFI > Settings**)
 2. In the **Image Rules** tab, add a rule selecting your image source (Media Library, First Image in Content, or External URL).
 3. Choose your target post types, categories, or tags.
 4. Visit **Bulk Operations** to preview and apply to existing posts, or simply publish new content!
@@ -70,7 +70,7 @@ Check out our other WordPress plugins at [sanny.dev/plugins](https://sanny.dev/p
 == Installation ==
 1. Upload the plugin folder to the /wp-content/plugins/ directory.
 2. Activate the plugin using the 'Plugins' menu in your WordPress admin panel.
-3. Configure your rules through your WordPress admin panel in Settings => "SNY AFI".
+3. Configure your rules through your WordPress admin panel under the top-level **SNY AFI** menu.
 
 == Screenshots ==
 1. Image Rules: Configure conditional rules with Media Library, first image extraction, and taxonomy filters.
@@ -107,6 +107,7 @@ Yes! In the Settings tab, enable the "Show featured image column in posts list" 
 == Changelog ==
 
 = 2.1.3 =
+* IMPROVED: Moved SNY AFI to its own top-level WordPress admin menu with automatic redirects from legacy Settings links.
 * IMPROVED: Updated rule-matching and bulk-target helper visibility for add-on and extension compatibility.
 * IMPROVED: Verified compatibility with WordPress 7.2.
 

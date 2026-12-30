@@ -34,7 +34,8 @@ class RuleMatchingTest extends TestCase {
 
 		if ( ! class_exists( '\WPAFI_Admin', false ) ) {
 			Functions\when( 'add_action' )->justReturn( true );
-			Functions\when( 'add_options_page' )->justReturn( true );
+			Functions\when( 'add_menu_page' )->justReturn( true );
+			Functions\when( 'add_submenu_page' )->justReturn( true );
 			Functions\when( 'plugin_dir_path' )->alias( function( $file ) {
 				return dirname( $file ) . '/';
 			});

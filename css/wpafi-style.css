@@ -50,6 +50,9 @@
    ========================================================================== */
 
 /* Prevent horizontal scroll on settings page */
+.toplevel_page_wp_auto_featured_image #wpcontent,
+.toplevel_page_wp_auto_featured_image #wpbody,
+.toplevel_page_wp_auto_featured_image #wpbody-content,
 .settings_page_wp_auto_featured_image #wpcontent,
 .settings_page_wp_auto_featured_image #wpbody,
 .settings_page_wp_auto_featured_image #wpbody-content {
@@ -65,7 +68,7 @@
 }
 
 /* Hide WordPress default notices - we use custom toast notifications */
-.wpafi-settings-wrap .notice:not(.wpafi-review-notice),
+.wpafi-settings-wrap .notice:not(.wpafi-review-notice):not(.wpafi-menu-moved-notice),
 .wpafi-settings-wrap .updated,
 .wpafi-settings-wrap .error,
 .wpafi-settings-wrap .settings-error {
