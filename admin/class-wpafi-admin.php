@@ -536,10 +536,22 @@ class WPAFI_Admin {
 	 * @return string|false Thumbnail URL or false.
 	 */
 	private function get_vimeo_thumbnail( $video_id ) {
+		$video_id = preg_replace( '/[^0-9]/', '', (string) $video_id );
+		if ( '' === $video_id ) {
+			return false;
+		}
+
+		$cache_key = 'wpafi_vimeo_thumb_' . $video_id;
+		$cached    = get_transient( $cache_key );
+		if ( false !== $cached ) {
+			return 'none' === $cached ? false : $cached;
+		}
+
 		$api_url  = "https://vimeo.com/api/oembed.json?url=https://vimeo.com/{$video_id}";
 		$response = wp_remote_get( $api_url, array( 'timeout' => 10 ) );
 
 		if ( is_wp_error( $response ) ) {
+			set_transient( $cache_key, 'none', HOUR_IN_SECONDS );
 			return false;
 		}
 
@@ -548,9 +560,12 @@ class WPAFI_Admin {
 
 		if ( ! empty( $data['thumbnail_url'] ) ) {
 			// Get higher resolution version.
-			return preg_replace( '/_\d+x\d+/', '_1280x720', $data['thumbnail_url'] );
+			$thumb_url = preg_replace( '/_\d+x\d+/', '_1280x720', $data['thumbnail_url'] );
+			set_transient( $cache_key, $thumb_url, DAY_IN_SECONDS );
+			return $thumb_url;
 		}
 
+		set_transient( $cache_key, 'none', HOUR_IN_SECONDS );
 		return false;
 	}
 
@@ -839,10 +854,12 @@ class WPAFI_Admin {
 			$target_rules = array( $options['wpafi_rules'][ $rule_idx ] );
 		}
 
-		$target_post_types = array();
-		$target_statuses   = array();
-		$has_global_rule   = false;
-		$rule_tax_queries  = array();
+		$target_post_types  = array();
+		$target_statuses    = array();
+		$has_all_post_types = false;
+		$has_default_status = false;
+		$has_global_rule    = false;
+		$rule_tax_queries   = array();
 
 		if ( ! empty( $target_rules ) ) {
 			foreach ( $target_rules as $rule ) {
@@ -857,9 +874,14 @@ class WPAFI_Admin {
 
 				if ( ! empty( $rule_pts ) ) {
 					$target_post_types = array_merge( $target_post_types, $rule_pts );
+				} else {
+					$has_all_post_types = true;
 				}
+
 				if ( ! empty( $rule_st ) ) {
 					$target_statuses = array_merge( $target_statuses, $rule_st );
+				} else {
+					$has_default_status = true;
 				}
 
 				if ( empty( $rule_cats ) && empty( $rule_tags ) ) {
@@ -917,10 +939,15 @@ class WPAFI_Admin {
 			}
 		}
 
-		if ( empty( $target_post_types ) ) {
-			$target_post_types = get_post_types( array( 'public' => true ), 'names' );
+		if ( $has_all_post_types || empty( $target_post_types ) ) {
+			$public_types      = (array) get_post_types( array( 'public' => true ), 'names' );
+			$target_post_types = array_values( array_diff( $public_types, array( 'attachment' ) ) );
 		} else {
 			$target_post_types = array_values( array_unique( $target_post_types ) );
+		}
+
+		if ( $has_default_status && ! in_array( 'publish', $target_statuses, true ) ) {
+			$target_statuses[] = 'publish';
 		}
 
 		$post_status = ! empty( $target_statuses ) ? array_values( array_unique( $target_statuses ) ) : 'publish';

@@ -157,7 +157,7 @@ if ( ! function_exists( 'get_tags' ) ) {
 
 if ( ! function_exists( 'get_post_types' ) ) {
 	function get_post_types( $args = array(), $output = 'names' ) {
-		return array();
+		return isset( $GLOBALS['wp_test_post_types'] ) ? $GLOBALS['wp_test_post_types'] : array();
 	}
 }
 
