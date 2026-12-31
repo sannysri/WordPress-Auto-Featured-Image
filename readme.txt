@@ -53,6 +53,7 @@ Looking for agency-scale workflows and rollback safety? **[SNY Auto Featured Ima
 * **Unlimited Rules & Drag-and-Drop Priority** - Organize as many conditional rules as your site needs.
 * **Unlimited Bulk Processing** - Process large archives without batch-size caps.
 * **Smart Overwrite Guard** - Protect manually uploaded featured images while allowing rules to refresh auto-assigned thumbnails.
+* **Dynamic SEO Alt Text** - Auto-generate per-post image alt attributes using `{post_title}`, `{category}`, `{tags}`, `{post_type}`, `{author}`, and `{site_name}` across all image sources.
 * **WP-CLI Automation** - Run `wp sny-afi dry-run`, `apply`, and `undo` directly from the command line.
 
 [Learn more about SNY Auto Featured Image Pro &rarr;](https://sanny.dev/plugins/sny-auto-featured-image-pro/?utm_source=wordpress_org&utm_medium=readme&utm_campaign=pro-upgrade)

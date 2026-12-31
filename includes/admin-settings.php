@@ -223,6 +223,11 @@ $post_statuses        = array(
 								<h4><?php esc_html_e( 'Unlimited Bulk Processing', 'sny-auto-featured-image' ); ?></h4>
 								<p><?php esc_html_e( 'Process hundreds or thousands of posts with background batch processing.', 'sny-auto-featured-image' ); ?></p>
 							</div>
+							<div class="wpafi-pro-showcase-item">
+								<span class="dashicons dashicons-tag"></span>
+								<h4><?php esc_html_e( 'Dynamic SEO Alt Text', 'sny-auto-featured-image' ); ?></h4>
+								<p><?php esc_html_e( 'Generate per-post alt text with {post_title}, {category}, {tags}, and {site_name}.', 'sny-auto-featured-image' ); ?></p>
+							</div>
 						</div>
 						<div class="wpafi-pro-showcase-cta">
 							<a href="<?php echo esc_url( $upgrade_url_showcase ); ?>"
@@ -688,6 +693,10 @@ $post_statuses        = array(
 							<span class="dashicons dashicons-update"></span>
 							<?php esc_html_e( 'Unlimited Bulk Processing', 'sny-auto-featured-image' ); ?>
 						</li>
+						<li>
+							<span class="dashicons dashicons-tag"></span>
+							<?php esc_html_e( 'Dynamic SEO Alt Text Tokens', 'sny-auto-featured-image' ); ?>
+						</li>
 					</ul>
 					<a href="<?php echo esc_url( $upgrade_url_sidebar ); ?>"
 						class="button button-primary wpafi-pro-cta" target="_blank">
@@ -951,6 +960,50 @@ function wpafi_render_image_rule_card( $index, $rule, $categories, $tags, $post_
 				</p>
 			</div>
 		</div>
+
+		<?php if ( $show_pro_teasers ) : ?>
+			<?php
+			$alt_upgrade_url = add_query_arg(
+				array(
+					'utm_source'   => 'plugin',
+					'utm_medium'   => 'alt-text-teaser',
+					'utm_campaign' => 'dynamic-alt',
+				),
+				'https://sanny.dev/plugins/sny-auto-featured-image-pro/'
+			);
+			?>
+		<div class="wpafi-alt-pro-teaser">
+			<div class="wpafi-alt-pro-teaser-header">
+				<div class="wpafi-alt-pro-teaser-title">
+					<span class="dashicons dashicons-tag"></span>
+					<strong><?php esc_html_e( 'Dynamic SEO Alt Tags', 'sny-auto-featured-image' ); ?></strong>
+					<span class="wpafi-pro-badge"><?php esc_html_e( 'PRO', 'sny-auto-featured-image' ); ?></span>
+				</div>
+				<a href="<?php echo esc_url( $alt_upgrade_url ); ?>" class="wpafi-alt-pro-cta" target="_blank" rel="noopener noreferrer">
+					<span class="dashicons dashicons-star-filled"></span>
+					<?php esc_html_e( 'Upgrade to Pro →', 'sny-auto-featured-image' ); ?>
+				</a>
+			</div>
+			<p class="wpafi-alt-pro-teaser-desc">
+				<?php esc_html_e( 'Automatically generate unique, SEO-friendly alt attributes per post across Media Library, First Image/Video, and External URL images.', 'sny-auto-featured-image' ); ?>
+			</p>
+			<div class="wpafi-alt-pro-tokens">
+				<span class="wpafi-alt-pro-token">{post_title}</span>
+				<span class="wpafi-alt-pro-token">{category}</span>
+				<span class="wpafi-alt-pro-token">{tags}</span>
+				<span class="wpafi-alt-pro-token">{post_type}</span>
+				<span class="wpafi-alt-pro-token">{author}</span>
+				<span class="wpafi-alt-pro-token">{site_name}</span>
+			</div>
+			<div class="wpafi-alt-pro-example">
+				<span class="dashicons dashicons-visibility"></span>
+				<span>
+					<strong><?php esc_html_e( 'Example output:', 'sny-auto-featured-image' ); ?></strong>
+					<code><?php echo esc_html( '10 WordPress SEO Tips — Tutorials | Your Site' ); ?></code>
+				</span>
+			</div>
+		</div>
+		<?php endif; ?>
 
 		<!-- Conditions -->
 		<!-- Conditions -->
