@@ -44,6 +44,12 @@ Never publish a post without a featured image again. This lightweight plugin aut
 * **WooCommerce Stores** - Default product images for quick imports
 * **Developers** - Clean solution for client sites
 
+#### Video Walkthrough
+
+Watch the full 5-minute walkthrough covering Free & Pro features (rules, all 3 image sources, bulk preview, Dynamic SEO Alt Text, and 30-Day Undo):
+
+https://www.youtube.com/watch?v=wJhXdmZfoz4
+
 #### SNY Auto Featured Image Pro
 
 Looking for agency-scale workflows and rollback safety? **[SNY Auto Featured Image Pro](https://sanny.dev/plugins/sny-auto-featured-image-pro/?utm_source=wordpress_org&utm_medium=readme&utm_campaign=pro-upgrade)** extends the free plugin with:

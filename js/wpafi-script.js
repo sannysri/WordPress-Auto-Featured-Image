@@ -1008,4 +1008,23 @@ jQuery(document).ready(function ($) {
 
 		return true;
 	});
+
+	// Lazy-load YouTube walkthrough embed only on explicit click in Help tab.
+	$(document).on('click', '#wpafi-play-walkthrough', function () {
+		const $container = $('#wpafi-video-walkthrough');
+		const embedUrl = $container.data('embed-url');
+		if (!embedUrl || $container.find('iframe').length) {
+			return;
+		}
+
+		const $iframe = $('<iframe>', {
+			src: embedUrl,
+			title: 'SNY Auto Featured Image Walkthrough',
+			allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
+			referrerpolicy: 'strict-origin-when-cross-origin',
+			allowfullscreen: true,
+		});
+
+		$container.empty().append($iframe);
+	});
 });

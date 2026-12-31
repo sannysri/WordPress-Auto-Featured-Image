@@ -423,6 +423,28 @@ $post_statuses        = array(
 				<div id="wpafi-tab-help" class="wpafi-tab-panel">
 					<div class="wpafi-help-content">
 
+						<!-- Video Walkthrough -->
+						<div class="wpafi-help-section">
+							<h2>
+								<span class="dashicons dashicons-video-alt3"></span>
+								<?php esc_html_e( 'Video Walkthrough (Free & Pro)', 'sny-auto-featured-image' ); ?>
+							</h2>
+							<div class="wpafi-help-card">
+								<p><?php esc_html_e( 'Watch the 5-minute step-by-step walkthrough covering image rules, all three image sources, conditions, bulk preview & apply, Dynamic SEO Alt Text, and 30-day undo.', 'sny-auto-featured-image' ); ?></p>
+								<div id="wpafi-video-walkthrough" class="wpafi-video-walkthrough" data-embed-url="https://www.youtube-nocookie.com/embed/wJhXdmZfoz4?autoplay=1&amp;rel=0">
+									<div class="wpafi-video-facade">
+										<button type="button" id="wpafi-play-walkthrough" class="button button-primary button-hero wpafi-video-play-btn">
+											<span class="dashicons dashicons-controls-play"></span>
+											<span><?php esc_html_e( 'Play Walkthrough Video (4:47)', 'sny-auto-featured-image' ); ?></span>
+										</button>
+										<a href="https://www.youtube.com/watch?v=wJhXdmZfoz4" target="_blank" rel="noopener noreferrer" class="wpafi-video-external-link">
+											<?php esc_html_e( 'Watch on YouTube', 'sny-auto-featured-image' ); ?> &#8599;
+										</a>
+									</div>
+								</div>
+							</div>
+						</div>
+
 						<!-- Getting Started -->
 						<div class="wpafi-help-section">
 							<h2>
