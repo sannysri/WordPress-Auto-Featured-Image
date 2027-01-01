@@ -22,12 +22,14 @@ if ( ! defined( 'WPAFI_TESTING' ) ) {
 	define( 'WPAFI_TESTING', true );
 }
 
-if ( ! defined( 'WPAFI_VERSION' ) ) {
-	define( 'WPAFI_VERSION', '2.1.2' );
-}
-
 if ( ! defined( 'WPAFI_PLUGIN_DIR' ) ) {
 	define( 'WPAFI_PLUGIN_DIR', dirname( __DIR__ ) . '/' );
+}
+
+if ( ! defined( 'WPAFI_VERSION' ) ) {
+	$wpafi_main_src = @file_get_contents( WPAFI_PLUGIN_DIR . 'wp-auto-featured-image.php', false, null, 0, 2048 );
+	$wpafi_ver      = ( is_string( $wpafi_main_src ) && preg_match( '/^\s*\*\s*Version:\s*([^\r\n]+)/mi', $wpafi_main_src, $wpafi_match ) ) ? trim( $wpafi_match[1] ) : '2.1.3';
+	define( 'WPAFI_VERSION', $wpafi_ver );
 }
 
 if ( ! defined( 'WPAFI_PLUGIN_URL' ) ) {

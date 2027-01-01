@@ -20,8 +20,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-// Define Constants and Version.
-define( 'WPAFI_VERSION', '2.1.3' );
+// Define Constants and Version (single source of truth: plugin header Version).
+if ( ! defined( 'WPAFI_VERSION' ) ) {
+	$wpafi_plugin_data = function_exists( 'get_file_data' ) ? get_file_data( __FILE__, array( 'Version' => 'Version' ), 'plugin' ) : array();
+	define( 'WPAFI_VERSION', ! empty( $wpafi_plugin_data['Version'] ) ? $wpafi_plugin_data['Version'] : '2.1.3' );
+}
 define( 'WPAFI_PLUGIN_URL', plugins_url( '', __FILE__ ) );
 define( 'WPAFI_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
