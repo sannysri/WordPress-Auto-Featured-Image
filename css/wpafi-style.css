@@ -1578,6 +1578,10 @@
 	color: var(--wpafi-error);
 }
 
+#wpafi-rules-container .wpafi-rule-card:only-child .wpafi-remove-rule {
+	display: none;
+}
+
 .wpafi-rule-card-body {
 	padding: 16px 20px;
 	display: grid;

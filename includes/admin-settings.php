@@ -837,12 +837,10 @@ function wpafi_render_image_rule_card( $index, $rule, $categories, $tags, $post_
 					class="wpafi-rule-enabled-toggle" value="1" <?php checked( $is_enabled ); ?> />
 				<span class="wpafi-toggle-slider"></span>
 			</label>
-			<?php if ( 0 !== $index && '0' !== $index ) : ?>
 			<button type="button" class="wpafi-remove-rule"
 				title="<?php esc_attr_e( 'Remove Rule', 'sny-auto-featured-image' ); ?>">
 				<span class="dashicons dashicons-trash"></span>
 			</button>
-			<?php endif; ?>
 		</div>
 	</div>
 	<div class="wpafi-rule-card-body">
