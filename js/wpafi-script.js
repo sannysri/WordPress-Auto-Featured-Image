@@ -643,11 +643,50 @@ jQuery(document).ready(function ($) {
 		updateAddRuleButton();
 		reindexAllRules();
 		updateRuleLimitText();
+		if (!$('#wpafi-rules-container .wpafi-rule-error').length) {
+			$('#wpafi-validation-banner').remove();
+		}
 	});
 
-	// Re-index all rules after add/remove to ensure consistent numbering.
+	// Re-index all rules after add/remove without triggering radio name collisions.
 	function reindexAllRules() {
-		$('#wpafi-rules-container .wpafi-rule-card').each(function (i) {
+		const $cards = $('#wpafi-rules-container .wpafi-rule-card');
+		const selectedSources = [];
+
+		$cards.each(function () {
+			const $card = $(this);
+			const source =
+				$card
+					.find('.wpafi-image-source-options input[type="radio"]:checked')
+					.val() ||
+				$card
+					.find(
+						'.wpafi-image-source-options .wpafi-radio-option.active input[type="radio"]'
+					)
+					.val() ||
+				'';
+			selectedSources.push(source);
+		});
+
+		$cards.each(function (i) {
+			$(this)
+				.find('[name*="wpafi_rules"]')
+				.each(function () {
+					const $field = $(this);
+					const name = $field.attr('name');
+					if (name) {
+						$field.attr(
+							'name',
+							name.replace(
+								/wpafi_rules\]\[[^\]]+\]/,
+								'wpafi_rules][__tmp_' + i + ']'
+							)
+						);
+					}
+				});
+		});
+
+		$cards.each(function (i) {
 			const $card = $(this);
 
 			// Update display number.
@@ -662,16 +701,33 @@ jQuery(document).ready(function ($) {
 				const name = $field.attr('name');
 				if (name) {
 					const newName = name.replace(
-						/wpafi_rules\]\[\d+\]/,
+						/wpafi_rules\]\[__tmp_\d+\]/,
 						'wpafi_rules][' + i + ']'
 					);
 					$field.attr('name', newName);
 				}
 			});
+
+			if (selectedSources[i]) {
+				const $targetRadio = $card
+					.find(
+						'.wpafi-image-source-options input[type="radio"][value="' +
+							selectedSources[i] +
+							'"]'
+					)
+					.first();
+				if ($targetRadio.length) {
+					$targetRadio.prop('checked', true);
+					$card.find('.wpafi-radio-option').removeClass('active');
+					$targetRadio
+						.closest('.wpafi-radio-option')
+						.addClass('active');
+				}
+			}
 		});
 
 		// Update ruleIndex for next add.
-		ruleIndex = $('#wpafi-rules-container .wpafi-rule-card').length;
+		ruleIndex = $cards.length;
 	}
 
 	// Update rule limit text.
@@ -762,7 +818,7 @@ jQuery(document).ready(function ($) {
 					'<img src="' + attachment.url + '" alt="Featured image">'
 				);
 				$removeBtn.show();
-				$card.removeClass('wpafi-rule-error'); // Clear validation error.
+				clearRuleValidationError($card);
 			});
 
 			mediaUploader.open();
@@ -805,6 +861,8 @@ jQuery(document).ready(function ($) {
 
 			// Hide all source panels.
 			$card.find('.wpafi-source-panel').hide();
+
+			clearRuleValidationError($card);
 
 			// Show the selected source panel.
 			if (source === 'media') {
@@ -940,9 +998,26 @@ jQuery(document).ready(function ($) {
 	// Form Validation
 	// ============================================
 
+	function clearRuleValidationError($card) {
+		$card.removeClass('wpafi-rule-error');
+		$card.find('.wpafi-rule-error-msg').remove();
+		if (!$('#wpafi-rules-container .wpafi-rule-error').length) {
+			$('#wpafi-validation-banner').remove();
+		}
+	}
+
+	$(document).on(
+		'input change',
+		'.wpafi-rule-card input[name*="[external_url]"]',
+		function () {
+			clearRuleValidationError($(this).closest('.wpafi-rule-card'));
+		}
+	);
+
 	$('#wpafi-settings-form').on('submit', function (e) {
 		let hasErrors = false;
 		const errorMessages = [];
+		$('#wpafi-validation-banner').remove();
 
 		// Validate each rule card.
 		$('#wpafi-rules-container .wpafi-rule-card').each(function (index) {
@@ -951,34 +1026,51 @@ jQuery(document).ready(function ($) {
 			const ruleName =
 				$card.find('.wpafi-rule-name').val() || 'Rule #' + (index + 1);
 
-			const imageSource = $card
-				.find('input[type="radio"][name$="[image_source]"]:checked')
+			let imageSource = $card
+				.find('.wpafi-image-source-options input[type="radio"]:checked')
 				.val();
-			let isInvalid = false;
+			if (!imageSource) {
+				const $activeRadio = $card
+					.find(
+						'.wpafi-image-source-options .wpafi-radio-option.active input[type="radio"]'
+					)
+					.first();
+				if ($activeRadio.length) {
+					$activeRadio.prop('checked', true);
+					imageSource = $activeRadio.val();
+				}
+			}
+
+			let errorReason = '';
 
 			if (imageSource === 'media' || !imageSource) {
 				if (!imageId || imageId === '0' || imageId === '') {
-					isInvalid = true;
+					errorReason =
+						'Please select an image from your Media Library, or switch Image Source.';
 				}
 			} else if (imageSource === 'first_image') {
-				isInvalid = false;
+				errorReason = '';
 			} else if (imageSource === 'external') {
 				const externalUrl = $card
 					.find('input[name$="[external_url]"]')
 					.val();
 				if (!externalUrl || externalUrl.trim() === '') {
-					isInvalid = true;
+					errorReason = 'Please enter a valid External Image URL.';
 				}
 			}
 
-			// Check if image is selected.
-			if (isInvalid) {
+			$card.find('.wpafi-rule-error-msg').remove();
+
+			if (errorReason) {
 				hasErrors = true;
-				errorMessages.push(
-					ruleName +
-						': Please select an image or provide a valid external URL'
-				);
+				errorMessages.push(ruleName + ': ' + errorReason);
 				$card.addClass('wpafi-rule-error');
+				$card.removeClass('is-collapsed');
+				$card.find('.wpafi-rule-collapsed-state').val('0');
+				const $errorBar = $('<div class="wpafi-rule-error-msg"></div>')
+					.append('<span class="dashicons dashicons-warning"></span>')
+					.append($('<span></span>').text(errorReason));
+				$card.find('.wpafi-rule-card-header').after($errorBar);
 			} else {
 				$card.removeClass('wpafi-rule-error');
 			}
@@ -987,17 +1079,30 @@ jQuery(document).ready(function ($) {
 		if (hasErrors) {
 			e.preventDefault();
 
+			const $banner = $(
+				'<div id="wpafi-validation-banner" class="wpafi-validation-banner" role="alert"></div>'
+			);
+			$banner.append(
+				'<strong>Could not save settings. Please fix the highlighted rule(s):</strong>'
+			);
+			const $list = $('<ul></ul>');
+			errorMessages.forEach(function (msg) {
+				$list.append($('<li></li>').text(msg));
+			});
+			$banner.append($list);
+			$('#wpafi-rules-container').before($banner);
+
 			// Show error toast for each message.
 			errorMessages.forEach(function (msg) {
 				wpafi.toast(msg, 'error');
 			});
 
-			// Scroll to first error.
-			const $firstError = $('.wpafi-rule-error').first();
-			if ($firstError.length) {
+			// Scroll to summary banner / first error.
+			const $scrollTarget = $('#wpafi-validation-banner');
+			if ($scrollTarget.length) {
 				$('html, body').animate(
 					{
-						scrollTop: $firstError.offset().top - 100,
+						scrollTop: $scrollTarget.offset().top - 60,
 					},
 					300
 				);
@@ -1007,5 +1112,24 @@ jQuery(document).ready(function ($) {
 		}
 
 		return true;
+	});
+
+	// Lazy-load YouTube walkthrough embed only on explicit click in Help tab.
+	$(document).on('click', '#wpafi-play-walkthrough', function () {
+		const $container = $('#wpafi-video-walkthrough');
+		const embedUrl = $container.data('embed-url');
+		if (!embedUrl || $container.find('iframe').length) {
+			return;
+		}
+
+		const $iframe = $('<iframe>', {
+			src: embedUrl,
+			title: 'SNY Auto Featured Image Walkthrough',
+			allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
+			referrerpolicy: 'strict-origin-when-cross-origin',
+			allowfullscreen: true,
+		});
+
+		$container.empty().append($iframe);
 	});
 });

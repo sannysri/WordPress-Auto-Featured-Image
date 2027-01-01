@@ -330,11 +330,15 @@ class WPAFI_Admin {
 		wp_register_script( 'select2-js', WPAFI_PLUGIN_URL . '/js/vendor/select2.min.js', array( 'jquery' ), '4.0.13', true );
 		wp_register_style( 'select2-css', WPAFI_PLUGIN_URL . '/css/vendor/select2.min.css', array(), '4.0.13' );
 
+		$plugin_root = dirname( __DIR__ );
+		$style_ver   = file_exists( $plugin_root . '/css/wpafi-style.css' ) ? (string) filemtime( $plugin_root . '/css/wpafi-style.css' ) : WPAFI_VERSION;
+		$script_ver  = file_exists( $plugin_root . '/js/wpafi-script.js' ) ? (string) filemtime( $plugin_root . '/js/wpafi-script.js' ) : WPAFI_VERSION;
+
 		// Enqueue the main plugin stylesheet on settings screen only.
-		wp_enqueue_style( 'wpafi-style', WPAFI_PLUGIN_URL . '/css/wpafi-style.css', array(), WPAFI_VERSION );
+		wp_enqueue_style( 'wpafi-style', WPAFI_PLUGIN_URL . '/css/wpafi-style.css', array(), $style_ver );
 
 		// Register the main script with dependencies.
-		wp_register_script( 'wpafi-script', WPAFI_PLUGIN_URL . '/js/wpafi-script.js', array( 'jquery', 'media-upload', 'thickbox', 'select2-js' ), WPAFI_VERSION, true );
+		wp_register_script( 'wpafi-script', WPAFI_PLUGIN_URL . '/js/wpafi-script.js', array( 'jquery', 'media-upload', 'thickbox', 'select2-js' ), $script_ver, true );
 
 		// Enqueue necessary scripts and styles for media upload.
 		wp_enqueue_script( 'jquery' );

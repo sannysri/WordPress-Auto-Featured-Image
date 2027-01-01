@@ -5,7 +5,7 @@ Donate link: https://sanny.dev/?utm_source=wordpress_org&utm_medium=plugin&utm_c
 Requires at least: 5.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.1.3
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,12 @@ Never publish a post without a featured image again. This lightweight plugin aut
 * **WooCommerce Stores** - Default product images for quick imports
 * **Developers** - Clean solution for client sites
 
+#### Video Walkthrough
+
+Watch the full 5-minute walkthrough covering Free & Pro features (rules, all 3 image sources, bulk preview, Dynamic SEO Alt Text, and 30-Day Undo):
+
+https://www.youtube.com/watch?v=wJhXdmZfoz4
+
 #### SNY Auto Featured Image Pro
 
 Looking for agency-scale workflows and rollback safety? **[SNY Auto Featured Image Pro](https://sanny.dev/plugins/sny-auto-featured-image-pro/?utm_source=wordpress_org&utm_medium=readme&utm_campaign=pro-upgrade)** extends the free plugin with:
@@ -53,6 +59,7 @@ Looking for agency-scale workflows and rollback safety? **[SNY Auto Featured Ima
 * **Unlimited Rules & Drag-and-Drop Priority** - Organize as many conditional rules as your site needs.
 * **Unlimited Bulk Processing** - Process large archives without batch-size caps.
 * **Smart Overwrite Guard** - Protect manually uploaded featured images while allowing rules to refresh auto-assigned thumbnails.
+* **Dynamic SEO Alt Text** - Auto-generate per-post image alt attributes using `{post_title}`, `{category}`, `{tags}`, `{post_type}`, `{author}`, and `{site_name}` across all image sources.
 * **WP-CLI Automation** - Run `wp sny-afi dry-run`, `apply`, and `undo` directly from the command line.
 
 [Learn more about SNY Auto Featured Image Pro &rarr;](https://sanny.dev/plugins/sny-auto-featured-image-pro/?utm_source=wordpress_org&utm_medium=readme&utm_campaign=pro-upgrade)
@@ -105,6 +112,13 @@ Yes! In the Settings tab, enable the "Show featured image column in posts list" 
 [SNY Auto Featured Image Pro](https://sanny.dev/plugins/sny-auto-featured-image-pro/?utm_source=wordpress_org&utm_medium=readme&utm_campaign=pro-faq) is an optional companion add-on that adds Full Library Dry Run, a 30-Day 1-Click Undo Log, unlimited conditional rules with drag-and-drop priority, unlimited bulk processing, Smart Overwrite Guard, and WP-CLI commands (`wp sny-afi`).
 
 == Changelog ==
+
+= 2.2.0 =
+* NEW: Embedded Video Walkthrough tutorial in the Help tab and plugin documentation.
+* NEW: Added Dynamic SEO Alt Tags Pro feature preview card in rule settings and `wpafi_sanitize_rule` compatibility hook.
+* FIX: Preserved rule image source selection on reorder, added inline validation error messages on invalid rule cards, and rendered delete buttons consistently across moved rules.
+* FIX: Preserved existing Pro rules (#3+) and extension fields when saving settings while Pro is inactive.
+* IMPROVED: Added `filemtime`-based asset cache-busting for admin CSS/JS and stored `WPAFI_Admin` in `$GLOBALS` for WP-CLI compatibility.
 
 = 2.1.3 =
 * IMPROVED: Moved SNY AFI to its own top-level WordPress admin menu with automatic redirects from legacy Settings links.
@@ -180,6 +194,9 @@ Yes! In the Settings tab, enable the "Show featured image column in posts list" 
 * First release.
 
 == Upgrade Notice ==
+
+= 2.2.0 =
+Adds Help tab video walkthrough, rule reorder & inline validation fixes, cache-busted admin assets, and Pro upgrade compatibility guards.
 
 = 2.1.3 =
 Improves extensibility hooks for add-on compatibility and confirms compatibility with WordPress 7.2.

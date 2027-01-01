@@ -49,7 +49,9 @@
 		"ci": [
 			"@lint:php",
 			"@test"
-		]
+		],
+		"bump": "php scripts/bump-version.php",
+		"version:check": "php scripts/bump-version.php --check"
 	},
 	"config": {
 		"allow-plugins": {

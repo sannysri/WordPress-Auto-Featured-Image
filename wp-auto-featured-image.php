@@ -3,7 +3,7 @@
  * Plugin Name: SNY Auto Featured Image
  * Plugin URI: https://github.com/sannysri/WordPress-Auto-Featured-Image
  * Description: SNY Auto Featured Image automatically sets featured images from content, external URLs, or defaults. Bulk preview & apply for existing posts.
- * Version: 2.1.3
+ * Version: 2.2.0
  * Author: Sanny Srivastava
  * Author URI: https://sanny.dev/
  * Requires at least: 5.0
@@ -20,8 +20,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-// Define Constants and Version.
-define( 'WPAFI_VERSION', '2.1.3' );
+// Define Constants and Version (single source of truth: plugin header Version).
+if ( ! defined( 'WPAFI_VERSION' ) ) {
+	$wpafi_plugin_data = function_exists( 'get_file_data' ) ? get_file_data( __FILE__, array( 'Version' => 'Version' ), 'plugin' ) : array();
+	define( 'WPAFI_VERSION', ! empty( $wpafi_plugin_data['Version'] ) ? $wpafi_plugin_data['Version'] : '2.1.3' );
+}
 define( 'WPAFI_PLUGIN_URL', plugins_url( '', __FILE__ ) );
 define( 'WPAFI_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
@@ -53,7 +56,7 @@ function wpafi_has_pro_features() {
 // Include necessary files.
 require_once plugin_dir_path( __FILE__ ) . 'admin/class-wpafi-admin.php';
 
-// Initialize the admin class.
+// Initialize the admin class in global scope (WP-CLI includes files inside a method scope).
 if ( class_exists( 'WPAFI_Admin' ) ) {
-	$wp_auto_featured_image_admin = new WPAFI_Admin();
+	$GLOBALS['wp_auto_featured_image_admin'] = new WPAFI_Admin();
 }

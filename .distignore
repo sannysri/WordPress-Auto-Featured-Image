@@ -9,6 +9,7 @@
 .gitignore
 .gitattributes
 .editorconfig
+/scripts/
 composer.json
 composer.lock
 package.json

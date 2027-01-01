@@ -29,6 +29,7 @@ class SettingsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
+		$GLOBALS['wp_test_options'] = [];
 
 		// Mock WordPress functions.
 		Functions\when( 'register_setting' )->justReturn( true );
@@ -311,5 +312,60 @@ class SettingsTest extends TestCase {
 
 			$this->assertEquals( $source, $result['wpafi_rules'][0]['image_source'], "Failed for source: $source" );
 		}
+	}
+
+	/**
+	 * Test sanitize_options preserves previously saved Pro rules (#3+) and Pro fields when Pro is temporarily inactive.
+	 */
+	public function test_sanitize_options_preserves_existing_pro_rules_when_unlicensed(): void {
+		Functions\when( 'wpafi_has_pro_features' )->justReturn( false );
+
+		$GLOBALS['wp_test_options']['wpafi_options'] = [
+			'wpafi_rules' => [
+				[
+					'name'         => 'Rule 1',
+					'image_source' => 'media',
+					'image_id'     => 10,
+					'alt_template' => '{post_title} — {site_name}',
+					'alt_mode'     => 'always_post',
+				],
+				[
+					'name'         => 'Rule 2',
+					'image_source' => 'first_image',
+					'alt_template' => '{category}',
+					'alt_mode'     => 'if_empty',
+				],
+				[
+					'name'         => 'Rule 3 (Pro)',
+					'image_source' => 'media',
+					'image_id'     => 30,
+					'alt_template' => '{post_title}',
+				],
+				[
+					'name'         => 'Rule 4 (Pro)',
+					'image_source' => 'external',
+					'external_url' => 'https://example.com/4.jpg',
+				],
+			],
+		];
+
+		$input = [
+			'wpafi_rules'             => [
+				[ 'name' => 'Rule 1 Updated', 'image_source' => 'media', 'image_id' => 11 ],
+				[ 'name' => 'Rule 2', 'image_source' => 'first_image' ],
+				[ 'name' => 'Tampered #3', 'image_source' => 'media', 'image_id' => 99 ],
+			],
+			'wpafi_show_image_column' => '1',
+			'wpafi_column_size'       => '90',
+		];
+
+		$result = $this->settings->sanitize_options( $input );
+
+		$this->assertCount( 4, $result['wpafi_rules'] );
+		$this->assertSame( 'Rule 1 Updated', $result['wpafi_rules'][0]['name'] );
+		$this->assertSame( '{post_title} — {site_name}', $result['wpafi_rules'][0]['alt_template'] );
+		$this->assertSame( 'always_post', $result['wpafi_rules'][0]['alt_mode'] );
+		$this->assertSame( 'Rule 3 (Pro)', $result['wpafi_rules'][2]['name'] );
+		$this->assertSame( 'Rule 4 (Pro)', $result['wpafi_rules'][3]['name'] );
 	}
 }
