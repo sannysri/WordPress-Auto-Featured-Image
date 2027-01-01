@@ -3,7 +3,7 @@
  * Plugin Name: SNY Auto Featured Image
  * Plugin URI: https://github.com/sannysri/WordPress-Auto-Featured-Image
  * Description: SNY Auto Featured Image automatically sets featured images from content, external URLs, or defaults. Bulk preview & apply for existing posts.
- * Version: 2.1.3
+ * Version: 2.2.0
  * Author: Sanny Srivastava
  * Author URI: https://sanny.dev/
  * Requires at least: 5.0
