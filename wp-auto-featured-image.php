@@ -56,7 +56,7 @@ function wpafi_has_pro_features() {
 // Include necessary files.
 require_once plugin_dir_path( __FILE__ ) . 'admin/class-wpafi-admin.php';
 
-// Initialize the admin class.
+// Initialize the admin class in global scope (WP-CLI includes files inside a method scope).
 if ( class_exists( 'WPAFI_Admin' ) ) {
-	$wp_auto_featured_image_admin = new WPAFI_Admin();
+	$GLOBALS['wp_auto_featured_image_admin'] = new WPAFI_Admin();
 }
