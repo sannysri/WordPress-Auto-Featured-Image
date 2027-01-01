@@ -1443,6 +1443,53 @@
 	animation: wpafi-shake 0.4s ease-in-out;
 }
 
+.wpafi-rule-error-msg {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 16px;
+	background: #fcf0f1;
+	border-bottom: 1px solid #f0b8b8;
+	color: #b32d2e;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.wpafi-rule-error-msg .dashicons {
+	font-size: 18px;
+	width: 18px;
+	height: 18px;
+	color: #d63638;
+	flex-shrink: 0;
+}
+
+.wpafi-validation-banner {
+	margin: 0 0 18px 0;
+	padding: 14px 18px;
+	background: #fcf0f1;
+	border: 1px solid #f0b8b8;
+	border-left: 4px solid #d63638;
+	border-radius: var(--wpafi-radius);
+	color: #8a2424;
+	font-size: 13px;
+}
+
+.wpafi-validation-banner strong {
+	display: block;
+	margin-bottom: 6px;
+	font-size: 14px;
+	color: #b32d2e;
+}
+
+.wpafi-validation-banner ul {
+	margin: 0 0 0 18px;
+	padding: 0;
+}
+
+.wpafi-validation-banner li {
+	margin: 3px 0;
+}
+
 @keyframes wpafi-shake {
 
 	0%,
