@@ -91,18 +91,23 @@ class WPAFI_Settings {
 
 		// Sanitize rules (v2.1.0) - new structure with post_types/categories arrays.
 		if ( isset( $input['wpafi_rules'] ) && is_array( $input['wpafi_rules'] ) ) {
+			$existing_options = get_option( 'wpafi_options', array() );
+			$existing_rules   = ( is_array( $existing_options ) && isset( $existing_options['wpafi_rules'] ) && is_array( $existing_options['wpafi_rules'] ) )
+				? array_values( $existing_options['wpafi_rules'] )
+				: array();
+
 			$sanitized_input['wpafi_rules'] = array();
 			$rule_count                     = 0;
 			$valid_sources                  = array( 'media', 'first_image', 'external' );
 			foreach ( $input['wpafi_rules'] as $rule ) {
 				if ( $rule_count >= 2 && ! $has_pro ) {
-					break; // Free version: max 2 rules.
+					break; // Free version: max 2 editable rules.
 				}
 				$image_source = isset( $rule['image_source'] ) && in_array( $rule['image_source'], $valid_sources, true )
 					? $rule['image_source']
 					: 'media';
 
-				$sanitized_input['wpafi_rules'][] = array(
+				$sanitized_rule = array(
 					'name'              => isset( $rule['name'] ) ? sanitize_text_field( $rule['name'] ) : '',
 					'image_source'      => $image_source,
 					'image_id'          => intval( $rule['image_id'] ?? 0 ),
@@ -118,7 +123,35 @@ class WPAFI_Settings {
 					'enabled'           => isset( $rule['enabled'] ) ? 1 : 0,
 					'collapsed'         => isset( $rule['collapsed'] ) ? 1 : 0,
 				);
+
+				// Preserve non-Free extension keys (e.g., Pro alt_template/alt_mode) when Pro is temporarily inactive or unlicensed.
+				if ( ! $has_pro && isset( $existing_rules[ $rule_count ] ) && is_array( $existing_rules[ $rule_count ] ) ) {
+					$sanitized_rule = array_merge( $existing_rules[ $rule_count ], $sanitized_rule );
+				}
+
+				if ( function_exists( 'apply_filters' ) ) {
+					/**
+					 * Filter a sanitized conditional rule before persistence.
+					 *
+					 * @param array $sanitized_rule Sanitized rule fields from Free.
+					 * @param array $rule           Raw incoming rule fields.
+					 * @param int   $rule_count     Zero-based rule index.
+					 * @param bool  $has_pro        Whether Pro features are active and licensed.
+					 */
+					$sanitized_rule = apply_filters( 'wpafi_sanitize_rule', $sanitized_rule, (array) $rule, $rule_count, $has_pro );
+				}
+
+				$sanitized_input['wpafi_rules'][] = $sanitized_rule;
 				++$rule_count;
+			}
+
+			// Do not silently destroy previously saved Pro rules (#3+) if Pro is temporarily inactive or unlicensed.
+			if ( ! $has_pro && count( $existing_rules ) > 2 ) {
+				foreach ( array_slice( $existing_rules, 2 ) as $preserved_rule ) {
+					if ( is_array( $preserved_rule ) ) {
+						$sanitized_input['wpafi_rules'][] = $preserved_rule;
+					}
+				}
 			}
 		}
 
